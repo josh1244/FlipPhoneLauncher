@@ -43,9 +43,10 @@ from the fourth on jumps ahead 10 seconds.
 - **Settings** has pausing at volume 0 (on by default) and the Now playing background: cover
   colors or white. A song paused this way resumes when you turn the volume up.
 - **Outer screen** (in Settings, off by default) shows the time, cover, title and progress while
-  music plays, plus the volume when you change it. It steps aside for calls or when paused.
+  music plays. It hides when paused or in a call. The side volume keys do nothing while that screen
+  is lit, because the phone drops them; once it goes dark, a press changes the volume by one.
 - **Opening the phone** while music plays goes to Now playing instead of the home screen. FlipPhone
-  Launcher does this, by asking Flip Music whether a song is playing.
+  Launcher (v1.27 or later) does this, by asking Flip Music whether a song is playing.
 - **Cover art** comes from the song file, or a `cover.jpg` or `folder.jpg` beside it.
 
 Not included yet: lyrics, equalizer, sleep timer, tag editing, gapless playback.
@@ -69,4 +70,6 @@ place and keep your queues and playlists.
   headset clicks. `PlayerService.kt`: keeps it alive, and the notification.
 - `Library.kt` reads Android's index; `Finder.kt` adds what it missed. `Store.kt` saves state.
 - `Folder.kt` builds the folder tree and `Sort.kt` holds the sort orders.
+- `OuterScreen.kt` draws the outer screen, with `Blur.kt` for its background.
+- `ScreenStack.kt` decides where Back goes. `Search.kt` matches what you type.
 - `Menus.kt` defines every list. `MainActivity.kt` draws them and handles the keys.

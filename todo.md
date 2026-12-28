@@ -1,7 +1,8 @@
 # To check / to do
 
 Running list. Checkboxes are things for you to verify on the phone; "To do" are changes
-still pending. Current test phone: **13599bb3 (phone 1)** unless noted.
+still pending. The phone in use is **868ed282**. Items below were written for **13599bb3
+(phone 1)**, which is now broken, so recheck them on 868ed282 if that app is installed there.
 
 ## To verify on the phone
 

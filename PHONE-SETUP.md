@@ -9,8 +9,11 @@ Set a shell var for the target so the commands paste cleanly:
 
 ```bash
 ADB="$HOME/android-toolchain/sdk/platform-tools/adb"
-DEV=13599bb3        # serial from `adb devices` (primary 13599bb3, spare 868ed282)
+DEV=868ed282        # serial from `adb devices`
 ```
+
+`868ed282` is the everyday phone (it was the spare until December 2026). The former primary,
+`13599bb3`, is broken, so there is no spare to experiment on.
 
 ## 0. Prerequisites: get adb talking
 
@@ -29,15 +32,16 @@ All the Basic* apps and the basic launcher are re-signed with `apps/basic-messag
 
 ```bash
 # Our launcher: use the release APK from GitHub, not a local build (release-signed lineage).
-gh release download v1.21 --dir /tmp --pattern 'FlipPhoneLauncher-v1.21.apk'
-"$ADB" -s $DEV install -r -d -g /tmp/FlipPhoneLauncher-v1.21.apk      # com.ham.flipphonelauncher
+gh release download v1.27 --dir /tmp --pattern 'FlipPhoneLauncher-v1.27.apk'
+"$ADB" -s $DEV install -r -d -g /tmp/FlipPhoneLauncher-v1.27.apk      # com.ham.flipphonelauncher
 
 # The three modded Basic apps (built from apps/<name> via ./build.sh):
 "$ADB" -s $DEV install -r -d -g apps/basic-messaging/BasicMessaging-dark.apk   # com.basicphones.messaging
 "$ADB" -s $DEV install -r -d -g apps/basic-weather/BasicWeather.apk            # com.basicphones.weather
 "$ADB" -s $DEV install -r -d -g apps/basic-camera/BasicCamera.apk              # com.basicphones.camera
 
-# Flip Music (built from apps/music with ./gradlew assembleDebug):
+# Flip Music (built from apps/music with ./gradlew assembleDebug). Reopening it when the phone
+# opens needs launcher v1.27 or later:
 "$ADB" -s $DEV install -r -d -g apps/music/app/build/outputs/apk/debug/app-debug.apk   # com.ham.flipmusic
 
 # Activity Launcher (third-party, vendored):
@@ -138,6 +142,15 @@ done
 - **Status/nav bar insets.** `windowTranslucentNavigation` removes the forced bottom nav-bar gap;
   a 24dp top padding compensates for the status bar. Already baked into the modded APKs (see
   `PORTING-LOG.md`); nothing to do on-device.
+- **Opening and closing.** The firmware goes to the home screen on closing. It broadcasts
+  `android.intent.action.CLAMSHELL_DOWN` on closing and `CLAMSHELL_UP` about half a second after
+  opening. An app that opens itself within a few seconds of going home is delayed by Android; the
+  launcher isn't, so it reopens Flip Music.
+- **Outer screen.** It is display 1, 128x128, and apps can draw on it with a `Presentation`.
+  `screencap` can't capture it.
+- **Volume keys while closed.** With the outer screen lit, the firmware drops them before any app
+  sees them, accessibility services included. Its own handler seems to change media volume only
+  for the stock music app. With the outer screen dark, a press changes the volume by one.
 - **MTP-only after a swap.** A phone that shows on USB but not adb almost always just needs USB
   debugging turned back on (see the basic-launcher adb note above).
 
