@@ -1,8 +1,130 @@
+<div align="center">
+
+<img src="screenshots/icon.png" width="112" alt="Flip Music icon">
+
 # Flip Music
 
-An offline, iPod-style music player for the Alcatel 4051S (Android 8.1, 240x320, no
-touchscreen). It borrows Musicolet's best ideas, mainly multiple queues that each remember
-their place, and needs no touch and no internet permission.
+An **offline music player for flip phones**, worked entirely from the keypad.<br>
+It plays the songs on your phone and SD card, and its best ideas come from
+[Musicolet](https://krosbits.in/musicolet/).
+
+[Get started](#get-started) · [Keys](#keys) · [Good to know](#good-to-know) · [Building](#building)
+
+<table>
+<tr>
+<td align="center"><b>No internet permission</b><br>It can't go online</td>
+<td align="center"><b>About 1 MB</b><br>And about 20 MB of memory</td>
+<td align="center"><b>No touchscreen needed</b><br>Every feature has a key</td>
+</tr>
+</table>
+
+</div>
+
+<table>
+<tr>
+<td width="55%"><img src="screenshots/hero.png" alt="Main menu, Now playing and a queue"></td>
+<td>
+
+### Made for a small screen and a keypad
+
+- Up to 20 queues that each remember their place
+- Browse by artist, album, song or folder
+- Search by typing on the keypad
+- Favorites and your own playlists
+- Play counts, with a Most played list
+- Dated backups on the SD card
+- The current song on the outer screen
+- Headset button controls
+- Now playing takes its colors from the cover
+
+</td>
+</tr>
+</table>
+
+<table>
+<tr>
+<td width="50%" align="center" valign="top">
+
+### Multiple queues
+
+<img src="screenshots/queues.png" alt="The list of queues and the songs in one">
+
+Every album, artist, folder or playlist you play gets its own queue. Switch between them and
+each picks up where you left off.
+
+</td>
+<td width="50%" align="center" valign="top">
+
+### Search
+
+<img src="screenshots/search.png" alt="Typing a search and its results">
+
+Press `#` in any list and type. It finds songs, artists and albums, and ignores capitals and
+accents.
+
+</td>
+</tr>
+<tr>
+<td width="50%" align="center" valign="top">
+
+### Playlists and play counts
+
+<img src="screenshots/playlists.png" alt="Song options and the Playlists menu">
+
+Make your own playlists, or save a queue as one. Most played, Recently played and Not played
+fill themselves in.
+
+</td>
+<td width="50%" align="center" valign="top">
+
+### Folders and sorting
+
+<img src="screenshots/folders.png" alt="Sort choices and the Folders menu">
+
+Browse folders within folders. Press `*` to sort, and each kind of list remembers its own order.
+
+</td>
+</tr>
+</table>
+
+<table>
+<tr>
+<td width="50%"><img src="screenshots/backup.png" alt="Settings and the list of backups"></td>
+<td>
+
+### Backups that never overwrite
+
+Each backup is a new dated folder in `Backups` on the SD card. It holds your queues, playlists,
+play counts and settings, but not the songs. Restore any of them from Settings.
+
+Playlists and queues are also saved as `.m3u8` files that other players can open.
+
+</td>
+</tr>
+<tr>
+<td>
+
+### On the outer screen
+
+With the phone closed, see the time, cover, title and progress while music plays. Turn it on in
+Settings.
+
+With [FlipPhone Launcher](../launcher/) v1.27 or later, opening the phone goes straight to Now
+playing.
+
+</td>
+<td width="50%" align="center"><img src="screenshots/outer-screen.png" width="220" alt="Mockup of the outer screen on the closed phone"><br><sub>Mockup: the phone can't capture this screen</sub></td>
+</tr>
+</table>
+
+## Get started
+
+1. [Build and install](#building) the app. It's made for the Alcatel 4051S (Go Flip V, Android 8.1).
+2. Copy music to the phone or SD card over USB.
+3. Open Flip Music and allow access to your files. Songs it finds appear on their own.
+4. Pick a song and press **OK**. The left soft key returns to Now playing from any list.
+5. To make a backup, choose **Settings > Back up to SD card**. The first time, press **Right**,
+   then **OK**, to allow access to the card.
 
 ## Keys
 
@@ -21,39 +143,29 @@ their place, and needs no touch and no internet permission.
 Headset button: one click plays or pauses, two skips forward, three goes back, and each click
 from the fourth on jumps ahead 10 seconds.
 
-## How it behaves
+## Good to know
 
 - **Back** closes Now playing, search results or options, returning to the menu underneath, then
   goes up one menu at a time. A queue goes up to Queues. At the main menu, Back leaves the app.
-- **Queues.** Playing from an album, artist, folder or playlist opens it as its own queue, up
-  to 20; after that the least recently used one is dropped. Playing the same list again
-  reuses its queue. Once a queue is edited it is left alone, and the list gets a new one.
-- **Playlists.** Favorites, your own, Recently added, the three play lists below, and any `.m3u` playlists Android has
-  picked up (read-only). A queue can be saved as a playlist.
+- **Queues.** Past 20, the least recently used one is dropped. Playing the same list again reuses
+  its queue. Once a queue is edited it is left alone, and the list gets a new one. Search results
+  share one queue.
+- **Playlists** also shows any `.m3u` playlists Android has picked up (read-only).
 - **Plays.** A song counts once you've heard 30 seconds of it, or half if it's shorter; skipping
-  ahead and pausing don't count. Most played, Recently played and Not played (in 30 days) use
-  this, and Details shows it. Plays go by file path, so moving a song resets its count.
-- **Backup** (in Settings) saves queues, playlists, play counts and settings to a new dated folder
-  in `Backups` on the SD card, and never overwrites or deletes an old one. Playlists and
-  queues are also saved there as `.m3u8` files. The songs aren't copied. Android asks once for
-  access. Restore replaces everything, and finds songs by their file path.
-- **Folders** open level by level, subfolders first. Playing a song queues that folder's own
-  songs; hold OK on a folder and choose Play to include its subfolders.
-- **Sorting.** Songs, Albums, Artists, Folders and your playlists each remember their own order.
-  Press `*`, or hold OK and choose Sort by. Picking the current sort again reverses it.
-  Folders start in track number order. Songs inside an album stay in track order.
-- **Search** finds artists, albums and songs containing every word you type. Press `#` in the
-  results to change the search. Playing a result reuses one search queue.
+  ahead and pausing don't count. Not played means not in the last 30 days. Plays go by file path,
+  so moving a song resets its count.
+- **Restoring a backup** replaces everything, and finds songs by their file path.
+- **Folders** list subfolders first. Playing a song queues that folder's own songs; hold OK on a
+  folder and choose Play to include its subfolders.
+- **Sorting.** Picking the current sort again reverses it. Folders start in track number order.
+  Songs inside an album stay in track order.
+- **Search** results contain every word you type. Press `#` in them to change the search.
 - **Finding music.** Each time the app opens it looks for audio files Android hasn't indexed.
   Files synced over USB can be listed as plain files, which hides them from music apps.
 - **Voice memos** in the recorder folders appear only under Folders, never in Songs or Shuffle.
-- **Settings** has pausing at volume 0 (on by default) and the Now playing background: cover
-  colors or white. A song paused this way resumes when you turn the volume up.
-- **Outer screen** (in Settings, off by default) shows the time, cover, title and progress while
-  music plays. It hides when paused or in a call. The side volume keys do nothing while that screen
-  is lit, because the phone drops them; once it goes dark, a press changes the volume by one.
-- **Opening the phone** while music plays goes to Now playing instead of the home screen. FlipPhone
-  Launcher (v1.27 or later) does this, by asking Flip Music whether a song is playing.
+- **Volume 0** pauses the song, and turning it up resumes it. You can turn this off in Settings.
+- **Outer screen.** It hides when paused or in a call. The side volume keys do nothing while it's
+  lit, because the phone drops them; once it goes dark, a press changes the volume by one.
 - **Cover art** comes from the song file, or a `cover.jpg` or `folder.jpg` beside it.
 
 Not included yet: lyrics, equalizer, sleep timer, tag editing, gapless playback.
