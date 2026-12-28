@@ -1,4 +1,5 @@
+<!-- Matches the phone's built-in music app: 4dp tall with rounded ends. -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
-    <item android:id="@android:id/background"><shape><solid android:color="@color/bar" /></shape></item>
-    <item android:id="@android:id/progress"><clip><shape><solid android:color="@color/select" /></shape></clip></item>
+    <item android:id="@android:id/background"><shape><corners android:radius="2dp" /><solid android:color="@color/track" /></shape></item>
+    <item android:id="@android:id/progress"><scale android:scaleWidth="100%"><shape><corners android:radius="2dp" /><solid android:color="@color/select" /></shape></scale></item>
 </layer-list>

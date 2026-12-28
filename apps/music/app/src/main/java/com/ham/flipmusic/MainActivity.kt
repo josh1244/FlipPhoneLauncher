@@ -6,7 +6,10 @@ import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.content.pm.PackageManager
+import android.content.res.ColorStateList
+import android.graphics.Bitmap
 import android.graphics.Typeface
+import android.graphics.drawable.GradientDrawable
 import android.media.AudioManager
 import android.os.Bundle
 import android.os.Handler
@@ -28,22 +31,27 @@ import java.util.Date
 
 /** Draws the current screen and routes every key. The phone has no touchscreen, so nothing takes focus. */
 class MainActivity : Activity() {
+    /** What the text box is asking for; [action] labels its left soft key. */
+    private class TextPrompt(val title: String, val action: String, val ifEmpty: String, val done: (String) -> Unit)
     private class RowView(val box: LinearLayout, val label: TextView, val detail: TextView)
 
     private val player get() = app.player
     private val main = Handler(Looper.getMainLooper())
     private val audio by lazy { getSystemService(Context.AUDIO_SERVICE) as AudioManager }
     private lateinit var menus: Menus
-    private val stack = ArrayList<Screen>()
-    private val screen get() = stack.last()
+    private lateinit var stack: ScreenStack
+    private val screen get() = stack.current
     private val rowViews = ArrayList<RowView>()
 
     private var volumeUntil = 0L
+    private var started = false
+    private var tintedFor: Bitmap? = null
     private var okHeld = false
     private var skipArmed = false
     private var numberHeld = -1
+    private var searchHeld = false
     private var asking = false
-    private var naming: ((String) -> Unit)? = null
+    private var naming: TextPrompt? = null
 
     private val title by lazy { findViewById<TextView>(R.id.title) }
     private val clock by lazy { findViewById<TextView>(R.id.clock) }
@@ -56,9 +64,7 @@ class MainActivity : Activity() {
     private val progress by lazy { findViewById<ProgressBar>(R.id.progress) }
     private val nameEdit by lazy { findViewById<EditText>(R.id.name_edit) }
 
-    private val tick = object : Runnable {
-        override fun run() { if (screen.nowPlaying) drawProgress(); main.postDelayed(this, 500) }
-    }
+    private val progressTick = Runnable { if (screen.nowPlaying) drawProgress() }
     private val hideLetter = Runnable { letter.visibility = View.GONE }
     private val timeChanged = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) = drawClock()
@@ -68,9 +74,8 @@ class MainActivity : Activity() {
         super.onCreate(state)
         setContentView(R.layout.activity_main)
         volumeControlStream = AudioManager.STREAM_MUSIC
-        song.isSelected = true
         menus = Menus(app, this)
-        stack += menus.root()
+        stack = ScreenStack(menus.root())
         nameEdit.setOnEditorActionListener { _, action, _ ->
             if (action == EditorInfo.IME_ACTION_DONE) { finishNaming(true); true } else false
         }
@@ -86,6 +91,7 @@ class MainActivity : Activity() {
 
     override fun onStart() {
         super.onStart()
+        started = true
         player.onScreen = ::refresh
         app.onLibraryChanged = ::refresh
         registerReceiver(timeChanged, IntentFilter().apply {
@@ -95,15 +101,15 @@ class MainActivity : Activity() {
         app.findMissedSongs()
         refresh()
         drawClock()
-        main.post(tick)
     }
 
     override fun onStop() {
         super.onStop()
+        started = false
         player.onScreen = null
         app.onLibraryChanged = null
         unregisterReceiver(timeChanged)
-        main.removeCallbacks(tick)
+        main.removeCallbacks(progressTick)
         player.savePosition()
     }
 
@@ -121,16 +127,21 @@ class MainActivity : Activity() {
 
     // Navigation
 
-    fun push(s: Screen) { stack += s; draw() }
+    fun push(s: Screen) { stack.push(s); draw() }
 
     fun showPlaying() {
         if (player.queue == null) return say("Nothing is playing")
-        stack.removeAll { it.nowPlaying }
-        push(Screen("Now playing", nowPlaying = true))
+        stack.openPlaying(Screen("Now playing", nowPlaying = true))
+        draw()
+    }
+
+    private fun openQueue() {
+        stack.openQueue(menus.queues(), menus.queueSongs(player.queue ?: return))
+        draw()
     }
 
     fun closeOptions() {
-        while (stack.size > 1 && screen.isOption) stack.removeAt(stack.lastIndex)
+        stack.closeOptions()
         refresh()
     }
 
@@ -138,19 +149,22 @@ class MainActivity : Activity() {
     fun sorted() { closeOptions(); screen.selected = 0; draw() }
 
     private fun back() {
-        if (stack.size > 1) { stack.removeAt(stack.lastIndex); draw() } else moveTaskToBack(true)
+        if (stack.atTop) moveTaskToBack(true) else { stack.back(); draw() }
+    }
+
+    /** The options for the selected item, or null where there are none. */
+    private fun optionsFor(s: Screen): (() -> List<Row>)? {
+        if (s.isOption) return null
+        val own = s.rows.getOrNull(s.selected)?.options
+        return when {
+            s.nowPlaying -> menus::playingOptions
+            s.sorting != null -> { -> own?.invoke().orEmpty() + menus.sortRow(s.sorting) }
+            else -> own
+        }
     }
 
     private fun openOptions() {
-        if (screen.isOption) return
-        val s = screen
-        val own = s.rows.getOrNull(s.selected)?.options
-        val rows: () -> List<Row> = when {
-            s.nowPlaying -> menus::playingOptions
-            s.sorting != null -> { -> own?.invoke().orEmpty() + menus.sortRow(s.sorting) }
-            else -> own ?: return
-        }
-        push(Screen("Options", isOption = true, build = rows))
+        push(Screen("Options", isOption = true, build = optionsFor(screen) ?: return))
     }
 
     fun say(message: String) = Toast.makeText(this, message, Toast.LENGTH_SHORT).show()
@@ -185,15 +199,18 @@ class MainActivity : Activity() {
                 val right = code == KeyEvent.KEYCODE_DPAD_RIGHT
                 skipArmed = repeats == 0 && s.nowPlaying
                 if (s.nowPlaying) { if (repeats > 0) player.seekBy(if (right) seekStep(repeats) else -seekStep(repeats)) }
-                else if (repeats == 0) { if (!right) { if (stack.size > 1) back() } else select(onlyIfOpens = true) }
+                else if (repeats == 0) { if (!right) { if (!stack.atTop) back() } else select(onlyIfOpens = true) }
             }
             KeyEvent.KEYCODE_SOFT_LEFT, KeyEvent.KEYCODE_MENU -> if (repeats == 0) when {
-                s.nowPlaying -> toggleShuffle()
+                s.nowPlaying -> openQueue()
                 !s.isOption -> showPlaying()
             }
-            KeyEvent.KEYCODE_SOFT_RIGHT, KeyEvent.KEYCODE_BACK -> if (repeats == 0) back()
-            KeyEvent.KEYCODE_POUND -> if (repeats == 0 && s.nowPlaying) cycleRepeat()
-            KeyEvent.KEYCODE_STAR -> if (repeats == 0) s.sorting?.let { push(menus.pickSort(it)) }
+            KeyEvent.KEYCODE_SOFT_RIGHT -> if (repeats == 0) openOptions()
+            KeyEvent.KEYCODE_BACK -> if (repeats == 0) back()
+            KeyEvent.KEYCODE_POUND -> if (repeats == 0) { if (s.nowPlaying) cycleRepeat() else if (!s.isOption) searchHeld = true }
+            KeyEvent.KEYCODE_STAR -> if (repeats == 0) {
+                if (s.nowPlaying) player.track?.let { menus.toggleFavorite(it) } else s.sorting?.let { push(menus.pickSort(it)) }
+            }
             in KeyEvent.KEYCODE_0..KeyEvent.KEYCODE_9 -> if (repeats == 0) numberHeld = code
             else -> return false
         }
@@ -209,8 +226,9 @@ class MainActivity : Activity() {
                     if (e.keyCode == KeyEvent.KEYCODE_DPAD_RIGHT) player.next() else player.previous()
             }
             KeyEvent.KEYCODE_DPAD_UP, KeyEvent.KEYCODE_DPAD_DOWN, KeyEvent.KEYCODE_SOFT_LEFT, KeyEvent.KEYCODE_SOFT_RIGHT,
-            KeyEvent.KEYCODE_MENU, KeyEvent.KEYCODE_BACK, KeyEvent.KEYCODE_STAR, KeyEvent.KEYCODE_POUND -> {}
-            // On release, so the same press can't also type into the playlist name box.
+            KeyEvent.KEYCODE_MENU, KeyEvent.KEYCODE_BACK, KeyEvent.KEYCODE_STAR -> {}
+            // On release, so the same press can't also type into the text box.
+            KeyEvent.KEYCODE_POUND -> if (searchHeld) { searchHeld = false; askSearch(screen.query ?: "") }
             in KeyEvent.KEYCODE_0..KeyEvent.KEYCODE_9 -> if (numberHeld == e.keyCode) number(e.keyCode - KeyEvent.KEYCODE_0)
             else -> return false
         }
@@ -231,21 +249,23 @@ class MainActivity : Activity() {
         select()
     }
 
-    private fun toggleShuffle() {
-        val q = player.queue ?: return
-        player.setShuffle(!q.shuffled)
-    }
-
     private fun changeVolume(step: Int) {
         audio.adjustStreamVolume(AudioManager.STREAM_MUSIC, if (step > 0) AudioManager.ADJUST_RAISE else AudioManager.ADJUST_LOWER, 0)
         volumeUntil = System.currentTimeMillis() + 1500
         drawProgress()
     }
 
-    // Naming a playlist
+    // Typing a playlist name or a search
 
-    fun askName(start: String, done: (String) -> Unit) {
-        naming = done
+    fun askName(start: String, done: (String) -> Unit) = askText(start, TextPrompt("Playlist name", "Save", "Enter a name", done))
+
+    fun askSearch(start: String) = askText(start, TextPrompt("Search", "Search", "Type something to find") { query ->
+        stack.openResults(menus.results(query))
+    })
+
+    private fun askText(start: String, prompt: TextPrompt) {
+        naming = prompt
+        nameEdit.hint = prompt.title
         nameEdit.setText(start)
         nameEdit.setSelection(start.length)
         nameEdit.visibility = View.VISIBLE
@@ -270,21 +290,21 @@ class MainActivity : Activity() {
     }
 
     private fun finishNaming(save: Boolean) {
-        val done = naming ?: return
+        val prompt = naming ?: return
         val name = nameEdit.text.toString().trim()
-        if (save && name.isEmpty()) return say("Enter a name")
+        if (save && name.isEmpty()) return say(prompt.ifEmpty)
         naming = null
         getSystemService(InputMethodManager::class.java).hideSoftInputFromWindow(nameEdit.windowToken, 0)
         nameEdit.clearFocus()
         nameEdit.visibility = View.GONE
-        if (save) done(name)
+        if (save) prompt.done(name)
         refresh()
     }
 
     // Drawing
 
     /** Rebuilds the lists after music, queues or playlists change. */
-    fun refresh() { stack.forEach { it.stale() }; draw() }
+    fun refresh() { stack.markStale(); draw() }
 
     private fun makeRows() {
         rowBox.removeAllViews()
@@ -312,22 +332,25 @@ class MainActivity : Activity() {
         if (rowViews.isEmpty()) return
         val s = screen
         val isNaming = naming != null
-        title.text = if (isNaming) "Playlist name" else s.title
+        tintFrom(if (s.nowPlaying && !isNaming && app.store.coverBackground) player.art else null)
+        title.text = naming?.title ?: s.heading
+        // Shortens a long queue name in the middle so its position still shows.
+        title.ellipsize = if (s.showsPosition) TextUtils.TruncateAt.MIDDLE else TextUtils.TruncateAt.END
         findViewById<ImageView>(R.id.state).setImageResource(
             if (player.queue == null) 0 else if (player.playing) R.drawable.ic_play else R.drawable.ic_pause)
         playing.visibility = if (s.nowPlaying && !isNaming) View.VISIBLE else View.GONE
         rowBox.visibility = if (s.nowPlaying || isNaming) View.INVISIBLE else View.VISIBLE
         empty.visibility = View.GONE
         when {
-            isNaming -> soft("Save", "", "Cancel")
+            isNaming -> soft(naming!!.action, "", "Cancel")
             s.nowPlaying -> {
                 if (player.queue == null) return back()
                 drawPlaying()
-                soft("Shuffle", if (player.playing) "Pause" else "Play", "Back")
+                soft("Queue", if (player.playing) "Pause" else "Play", "Options")
             }
             else -> {
                 drawRows(s)
-                soft(if (s.isOption) "" else "Playing", if (s.rows.isEmpty()) "" else "Select", if (stack.size > 1) "Back" else "Exit")
+                soft(if (s.isOption) "" else "Playing", if (s.rows.isEmpty()) "" else "Select", if (optionsFor(s) != null) "Options" else "")
             }
         }
     }
@@ -377,25 +400,58 @@ class MainActivity : Activity() {
     private fun drawPlaying() {
         val q = player.queue ?: return
         val t = player.track
-        findViewById<TextView>(R.id.queue_line).text = buildString {
-            append("${q.index + 1} of ${q.songs.size}")
-            if (q.shuffled) append(" \u00B7 Shuffle")
-            if (player.repeat != Repeat.OFF) append(" \u00B7 Repeat ${player.repeat.label.lowercase()}")
-            append(" \u00B7 ${q.name}")
-        }
         val name = t?.title ?: q.current?.substringAfterLast('/') ?: ""
-        if (song.text.toString() != name) song.text = name
+        setIfChanged(song, name)
+        // Long titles scroll only while selected, and scrolling redraws constantly.
+        song.isSelected = player.playing
         findViewById<TextView>(R.id.artist).text = listOfNotNull(t?.artist, t?.album).joinToString(" \u00B7 ")
         val picture = player.art
+        val soft = if (tintedFor != null) R.color.screen else R.color.ink_soft
+        val isFavorite = q.current in app.playlists.favorites.songs
+        icon(R.id.shuffle, if (q.shuffled) R.drawable.ic_shuffle else 0, soft)
+        icon(R.id.repeat, when (player.repeat) {
+            Repeat.OFF -> 0; Repeat.ALL -> R.drawable.ic_repeat; Repeat.ONE -> R.drawable.ic_repeat_one
+        }, soft)
+        icon(R.id.favorite, if (isFavorite) R.drawable.ic_heart else R.drawable.ic_heart_outline,
+            if (isFavorite && tintedFor == null) R.color.select else soft)
         if (picture != null) { art.setBackgroundColor(0); art.setImageBitmap(picture) }
         else { art.setImageResource(R.drawable.ic_note); art.setBackgroundColor(getColor(R.color.art_bg)) }
         drawProgress()
     }
 
+    /** Hides the icon when [image] is 0. */
+    private fun icon(id: Int, image: Int, color: Int) = findViewById<ImageView>(id).run {
+        visibility = if (image == 0) View.GONE else View.VISIBLE
+        setImageResource(image)
+        imageTintList = ColorStateList.valueOf(getColor(color))
+    }
+
+    /** Colors the whole screen, bars included, from the cover; null restores the plain look. */
+    private fun tintFrom(cover: Bitmap?) {
+        if (cover === tintedFor) return
+        tintedFor = cover
+        val root = findViewById<View>(R.id.root)
+        if (cover == null) root.setBackgroundColor(getColor(R.color.screen)) else {
+            val pixels = IntArray(16 * 16)
+            Bitmap.createScaledBitmap(cover, 16, 16, true).getPixels(pixels, 0, 16, 0, 0, 16, 16)
+            root.background = GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, coverTint(pixels))
+        }
+        val bar = if (cover == null) getColor(R.color.bar) else 0
+        for (id in listOf(R.id.top_bar, R.id.bottom_bar)) findViewById<View>(id).setBackgroundColor(bar)
+        val ink = getColor(if (cover == null) R.color.ink else R.color.screen)
+        for (id in listOf(R.id.title, R.id.clock, R.id.soft_left, R.id.soft_mid, R.id.soft_right, R.id.song, R.id.elapsed, R.id.total))
+            findViewById<TextView>(id).setTextColor(ink)
+        findViewById<TextView>(R.id.artist).setTextColor(if (cover == null) getColor(R.color.ink_soft) else ink)
+        findViewById<ImageView>(R.id.state).imageTintList = if (cover == null) null else ColorStateList.valueOf(ink)
+    }
+
     private fun drawProgress() {
         val left = findViewById<TextView>(R.id.elapsed)
-        val right = findViewById<TextView>(R.id.remaining)
-        if (System.currentTimeMillis() < volumeUntil) {
+        val right = findViewById<TextView>(R.id.total)
+        val showingVolume = System.currentTimeMillis() < volumeUntil
+        main.removeCallbacks(progressTick)
+        if (started && progressKeepsMoving(player.playing, showingVolume)) main.postDelayed(progressTick, 500)
+        if (showingVolume) {
             val max = audio.getStreamMaxVolume(AudioManager.STREAM_MUSIC)
             val now = audio.getStreamVolume(AudioManager.STREAM_MUSIC)
             progress.progress = 1000 * now / max
@@ -406,9 +462,12 @@ class MainActivity : Activity() {
         val total = player.durationMs
         val at = player.positionMs
         progress.progress = if (total > 0) (1000L * at / total).toInt() else 0
-        left.text = formatTime(at)
-        right.text = "-" + formatTime(total - at)
+        setIfChanged(left, formatTime(at))
+        setIfChanged(right, formatTime(total))
     }
+
+    /** Setting even identical text lays the screen out again. */
+    private fun setIfChanged(view: TextView, text: String) { if (view.text.toString() != text) view.text = text }
 
     private fun drawClock() {
         val level = registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED))?.getIntExtra("level", -1) ?: -1

@@ -17,10 +17,32 @@ class Menus(private val app: App, private val ui: MainActivity) {
             Row("Shuffle songs") {
                 if (library.songs.isEmpty()) ui.say(NO_SONGS) else playAll("songs", "Songs", library.songsBy(order(SortedList.SONGS)), true)
             },
+            Row("Search", opens = true) { ui.askSearch("") },
+            Row("Settings", opens = true) { ui.push(settings()) },
         )
     }
 
-    private fun queues() = Screen("Queues", "Play something and its queue shows up here") {
+    /** Songs play as one "search" queue, so searching often doesn't push out other queues. */
+    fun results(query: String) = Screen(query, "Nothing matches \"$query\". Press # to try again.", showsPosition = true, query = query) {
+        val found = searchLibrary(library, query)
+        found.artists.map { g -> Row(g.name, "Artist", true, { groupOptions(g) }) { ui.push(artist(g)) } } +
+            found.albums.map { g -> Row(g.name, "Album", true, { groupOptions(g) }) { ui.push(songs(g.name, g.key) { g.tracks }) } } +
+            songRows("search", "Search: $query", found.songs, null)
+    }
+
+    private fun settings() = Screen("Settings") {
+        val store = app.store
+        listOf(
+            Row("Pause at volume 0", if (store.pauseAtZeroVolume) "On" else "Off") {
+                store.pauseAtZeroVolume = !store.pauseAtZeroVolume; ui.refresh()
+            },
+            Row("Player background", if (store.coverBackground) "Cover" else "White") {
+                store.coverBackground = !store.coverBackground; ui.refresh()
+            },
+        )
+    }
+
+    fun queues() = Screen("Queues", "Play something and its queue shows up here") {
         player.book.queues.map { q ->
             Row((if (q === player.queue) "\u25B8 " else "") + q.name, "${q.index + 1} of ${q.songs.size}", options = {
                 listOf(
@@ -37,7 +59,7 @@ class Menus(private val app: App, private val ui: MainActivity) {
     private fun detailsRow(lines: () -> List<String>) = Row("Details", opens = true) {
         ui.closeOptions()
         val shown = lines()
-        ui.push(Screen("Details") { shown.map { Row(it) {} } })
+        ui.push(Screen("Details", isDetails = true) { shown.map { Row(it) {} } })
     }
 
     private fun saveQueueRow(q: PlayQueue) = Row("Save as playlist") {
@@ -45,7 +67,7 @@ class Menus(private val app: App, private val ui: MainActivity) {
         ui.askName(q.name) { app.playlists.create(it).songs += q.songs.distinct(); savePlaylists(); ui.say("Saved $it") }
     }
 
-    fun queueSongs(q: PlayQueue): Screen = Screen(q.name) {
+    fun queueSongs(q: PlayQueue): Screen = Screen(q.name, showsPosition = true) {
         if (q !in player.book.queues) emptyList() else q.songs.mapIndexed { i, path ->
             val t = library.find(path)
             Row((if (i == q.index) "\u25B8 " else "") + (t?.title ?: path.substringAfterLast('/')), options = {
@@ -195,13 +217,13 @@ class Menus(private val app: App, private val ui: MainActivity) {
         detailsRow { songDetails(app, t) },
     )
 
-    private fun favoriteRow(t: Track): Row {
+    private fun favoriteRow(t: Track) =
+        Row(if (t.path in app.playlists.favorites.songs) "Remove favorite" else "Add to favorites") { toggleFavorite(t); ui.closeOptions() }
+
+    fun toggleFavorite(t: Track) {
         val f = app.playlists.favorites.songs
-        return Row(if (t.path in f) "Remove favorite" else "Add to favorites") {
-            if (!f.remove(t.path)) f.add(t.path)
-            savePlaylists()
-            ui.closeOptions()
-        }
+        if (!f.remove(t.path)) f.add(t.path)
+        savePlaylists()
     }
 
     private fun pickQueue(tracks: List<Track>) = Screen("Add to queue", "Play something first to start a queue", isOption = true) {
@@ -226,8 +248,8 @@ class Menus(private val app: App, private val ui: MainActivity) {
         val q = player.queue ?: return emptyList()
         val t = player.track
         return listOfNotNull(
-            Row("View queue", opens = true) { ui.closeOptions(); ui.push(queueSongs(q)) },
             saveQueueRow(q),
+            Row("Shuffle", if (q.shuffled) "On" else "Off") { player.setShuffle(!q.shuffled) },
             Row("Repeat", player.repeat.label) { ui.cycleRepeat() },
             t?.let { favoriteRow(it) },
             t?.let { Row("Add to playlist", opens = true) { ui.push(pickPlaylist(listOf(it))) } },

@@ -11,18 +11,20 @@ their place, and needs no touch and no internet permission.
 | Up / Down | Scroll; hold to go faster | Volume |
 | Left / Right | Back / open | Previous / next; hold to seek |
 | OK | Select | Play or pause |
-| Hold OK | Options for the selected item | Options for the song and queue |
-| Left soft key | Now playing | Shuffle |
-| Right soft key, Clear | Back | Back |
+| Right soft key, hold OK | Options for the selected item | Options for the song and queue |
+| Left soft key | Now playing | Current queue |
+| Clear | Back | Back |
 | 1-9 | Open that item | Jump to 10-90% (0 restarts) |
-| `*` | Sort the list | |
-| `#` | | Repeat: off, all, one |
+| `*` | Sort the list | Add or remove favorite |
+| `#` | Search | Repeat: off, all, one |
 
 Headset button: one click plays or pauses, two skips forward, three goes back, and each click
 from the fourth on jumps ahead 10 seconds.
 
 ## How it behaves
 
+- **Back** closes Now playing, search results or options, returning to the menu underneath, then
+  goes up one menu at a time. A queue goes up to Queues. At the main menu, Back leaves the app.
 - **Queues.** Playing from an album, artist, folder or playlist opens it as its own queue, up
   to 20; after that the least recently used one is dropped. Playing the same list again
   reuses its queue. Once a queue is edited it is left alone, and the list gets a new one.
@@ -33,9 +35,13 @@ from the fourth on jumps ahead 10 seconds.
 - **Sorting.** Songs, Albums, Artists, Folders and your playlists each remember their own order.
   Press `*`, or hold OK and choose Sort by. Picking the current sort again reverses it.
   Folders start in track number order. Songs inside an album stay in track order.
+- **Search** finds artists, albums and songs containing every word you type. Press `#` in the
+  results to change the search. Playing a result reuses one search queue.
 - **Finding music.** Each time the app opens it looks for audio files Android hasn't indexed.
   Files synced over USB can be listed as plain files, which hides them from music apps.
 - **Voice memos** in the recorder folders appear only under Folders, never in Songs or Shuffle.
+- **Settings** has pausing at volume 0 (on by default) and the Now playing background: cover
+  colors or white. A song paused this way resumes when you turn the volume up.
 - **Cover art** comes from the song file, or a `cover.jpg` or `folder.jpg` beside it.
 
 Not included yet: lyrics, equalizer, sleep timer, tag editing, gapless playback.

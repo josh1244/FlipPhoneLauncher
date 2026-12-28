@@ -34,6 +34,14 @@ fun headsetAction(clicks: Int) = when (clicks) {
     else -> HeadsetAction.NONE
 }
 
+/** Only turning music down to 0 pauses it, so a song can still be started while silent. */
+fun volumePauses(stream: Int, before: Int, now: Int) = stream == AudioManager.STREAM_MUSIC && before > 0 && now == 0
+
+fun volumeResumes(stream: Int, before: Int, now: Int) = stream == AudioManager.STREAM_MUSIC && before == 0 && now > 0
+
+// Android sends this for every volume change but leaves its names out of the public API.
+private const val VOLUME_CHANGED = "android.media.VOLUME_CHANGED_ACTION"
+
 /** Plays the current queue. Main thread only. */
 class Player(private val app: App) {
     val book = app.store.loadQueues()
@@ -55,6 +63,7 @@ class Player(private val app: App) {
     private var prepared = false
     private var hasFocus = false
     private var resumeOnFocus = false
+    private var resumeOnVolume = false
     private var failures = 0
     @Volatile private var artFor: String? = null
     private val covers = ArtCache(app)
@@ -79,6 +88,18 @@ class Player(private val app: App) {
 
     private val unplugged = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) = pause()
+    }
+
+    private val volumeChanged = object : BroadcastReceiver() {
+        override fun onReceive(context: Context, intent: Intent) {
+            val stream = intent.getIntExtra("android.media.EXTRA_VOLUME_STREAM_TYPE", -1)
+            val before = intent.getIntExtra("android.media.EXTRA_PREV_VOLUME_STREAM_VALUE", -1)
+            val now = intent.getIntExtra("android.media.EXTRA_VOLUME_STREAM_VALUE", -1)
+            if (!app.store.pauseAtZeroVolume) return
+            if (playing && volumePauses(stream, before, now)) { pause(); resumeOnVolume = true }
+            // Without focus a call or another app has the sound, so stay quiet.
+            else if (resumeOnVolume && hasFocus && volumeResumes(stream, before, now)) play()
+        }
     }
 
     val session = MediaSession(app, "FlipMusic")
@@ -116,6 +137,7 @@ class Player(private val app: App) {
             override fun onSeekTo(pos: Long) = seekTo(pos.toInt())
         }, main)
         app.registerReceiver(unplugged, IntentFilter(AudioManager.ACTION_AUDIO_BECOMING_NOISY))
+        app.registerReceiver(volumeChanged, IntentFilter(VOLUME_CHANGED))
     }
 
     val durationMs get() = if (prepared) media!!.duration else track?.durationMs ?: 0
@@ -173,6 +195,7 @@ class Player(private val app: App) {
 
     fun play() {
         resumeOnFocus = false
+        resumeOnVolume = false
         if (queue == null) return
         if (!hasFocus) {
             hasFocus = audio.requestAudioFocus(focus) == AudioManager.AUDIOFOCUS_REQUEST_GRANTED
@@ -190,6 +213,7 @@ class Player(private val app: App) {
 
     fun pause() {
         resumeOnFocus = false
+        resumeOnVolume = false
         if (!playing) return
         playing = false
         if (prepared) media!!.pause()
@@ -216,6 +240,7 @@ class Player(private val app: App) {
 
     /** Loads the newly chosen song, playing it only if music was already playing. */
     private fun reload() {
+        resumeOnVolume = false
         unload()
         queue?.let { app.store.savePosition(it) }
         if (playing) app.whenReady { load() }

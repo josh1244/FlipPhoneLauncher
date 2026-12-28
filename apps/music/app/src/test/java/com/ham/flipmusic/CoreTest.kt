@@ -168,4 +168,71 @@ class CoreTest {
         val albums = Library.albumsOf(listOf(a.copy(albumId = 1, year = 1980), b.copy(albumId = 2, year = 1990), c.copy(albumId = 3)))
         assertEquals(listOf(1L, 2L, 3L), sortGroups(albums, Order(Sort.YEAR, false)).map { it.tracks[0].albumId })
     }
+
+    @Test fun progressRefreshStopsWhilePaused() {
+        assertFalse(progressKeepsMoving(playing = false, showingVolume = false))
+        assertTrue(progressKeepsMoving(playing = true, showingVolume = false))
+        // A volume change while paused still needs one more redraw to clear the readout.
+        assertTrue(progressKeepsMoving(playing = false, showingVolume = true))
+    }
+
+    @Test fun coverTintKeepsItsHueAndStaysReadable() {
+        fun cover(top: Long, bottom: Long) = IntArray(256) { (if (it < 128) top else bottom).toInt() }
+        for (c in listOf(0xFFFFFFFF, 0xFF000000, 0xFFFFFF00, 0xFF00FFFF, 0xFF808080))
+            coverTint(cover(c, c)).forEach { assertTrue(contrastWithWhite(it) >= 7) }
+        val (top, bottom) = coverTint(cover(0xFFFF2020, 0xFF2020FF))
+        assertTrue((top shr 16 and 255) > (top and 255)); assertTrue((bottom and 255) > (bottom shr 16 and 255))
+    }
+
+    @Test fun volumeZeroPausesAndTurningUpResumes() {
+        val music = android.media.AudioManager.STREAM_MUSIC
+        assertTrue(volumePauses(music, before = 1, now = 0))
+        assertFalse(volumePauses(music, before = 0, now = 0)); assertFalse(volumePauses(music, before = 2, now = 1))
+        assertFalse(volumePauses(android.media.AudioManager.STREAM_RING, before = 1, now = 0))
+        assertTrue(volumeResumes(music, before = 0, now = 1)); assertFalse(volumeResumes(music, before = 1, now = 2))
+        assertFalse(volumeResumes(android.media.AudioManager.STREAM_RING, before = 0, now = 1))
+    }
+
+    @Test fun headingFollowsTheSelectedRow() {
+        val rows = List(3) { Row("$it") {} }
+        val queue = Screen("Songs", showsPosition = true) { rows }
+        assertEquals("Songs 1/3", queue.heading)
+        queue.move(-1, wrap = true); assertEquals("Songs 3/3", queue.heading)
+        assertEquals("Songs", Screen("Songs") { rows }.heading); assertEquals("Songs", Screen("Songs", showsPosition = true).heading)
+    }
+
+    @Test fun searchMatchesWordsAcrossFieldsIgnoringCaseAndAccents() {
+        val lib = Library(listOf(track(1, "Fishing Game", artist = "Beyonc\u00E9"), track(2, "Halo", artist = "Beyonc\u00E9"), track(3, "Fisherman", albumId = 2)))
+        fun songs(q: String) = searchLibrary(lib, q).songs.map { it.title }
+        assertEquals(listOf("Fisherman", "Fishing Game"), songs("FISH")); assertEquals(listOf("Fishing Game"), songs("fish beyonce"))
+        // An artist's name finds the artist, not every song of theirs.
+        assertEquals(emptyList<String>(), songs("beyonce")); assertEquals(listOf("Beyonc\u00E9"), searchLibrary(lib, "beyonce").artists.map { it.name })
+        assertEquals(listOf("Album 2"), searchLibrary(lib, "album 2").albums.map { it.name })
+        assertEquals(listOf("Fishing Game"), songs("fishing ")); assertEquals(emptyList<String>(), songs("zzz")); assertEquals(emptyList<String>(), songs("  "))
+    }
+
+    /** Presses Back until the main menu, listing each screen reached. */
+    private fun ScreenStack.backPath() = generateSequence { if (atTop) null else { back(); current.title } }.joinToString(" ")
+    private fun playing() = Screen("Playing", nowPlaying = true)
+
+    @Test fun backClosesNowPlayingThenClimbsTheMenus() {
+        val s = ScreenStack(Screen("Main")).apply { push(Screen("Albums")); push(Screen("Album")); openPlaying(playing()) }
+        assertEquals("Album Albums Main", s.backPath())
+        s.push(Screen("Songs")); s.push(Screen("Details", isDetails = true)); s.openPlaying(playing())
+        assertEquals("Songs Main", s.backPath())
+    }
+
+    @Test fun backFromAQueueGoesToQueuesWhereverItWasOpened() {
+        val s = ScreenStack(Screen("Main")).apply { push(Screen("Albums")); push(Screen("Album")) }
+        // Switching between the two must not pile up screens.
+        repeat(3) { s.openPlaying(playing()); s.openQueue(Screen("Queues"), Screen("Queue")) }
+        assertEquals("Queues Main", s.backPath())
+    }
+
+    @Test fun backClosesSearchAndOptions() {
+        val s = ScreenStack(Screen("Main")).apply { push(Screen("Songs")); openResults(Screen("One", query = "one")); push(Screen("Artist")) }
+        s.openResults(Screen("Two", query = "two")); assertEquals("Songs Main", s.backPath())
+        s.openResults(Screen("Two", query = "two")); s.push(Screen("Options", isOption = true)); s.openPlaying(playing())
+        assertEquals("Two Main", s.backPath())
+    }
 }

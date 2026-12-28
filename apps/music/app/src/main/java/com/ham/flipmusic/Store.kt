@@ -18,6 +18,14 @@ class Store(context: Context) {
         get() = Repeat.values().getOrElse(prefs.getInt("repeat", 0)) { Repeat.OFF }
         set(v) = prefs.edit().putInt("repeat", v.ordinal).apply()
 
+    var pauseAtZeroVolume: Boolean
+        get() = prefs.getBoolean("pause_at_zero_volume", true)
+        set(v) = prefs.edit().putBoolean("pause_at_zero_volume", v).apply()
+
+    var coverBackground: Boolean
+        get() = prefs.getBoolean("cover_background", true)
+        set(v) = prefs.edit().putBoolean("cover_background", v).apply()
+
     fun order(list: SortedList): Order {
         val saved = prefs.getString("sort_${list.name}", null)
         val by = list.choices.find { it.name == saved } ?: return Order(list.choices[0])

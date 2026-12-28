@@ -1,9 +1,11 @@
 <resources>
     <color name="screen">#FFFFFF</color>
     <color name="bar">#D1D1D1</color>
+    <color name="track">#C2C2C2</color>
     <color name="ink">#111111</color>
     <color name="ink_soft">#5E5E5E</color>
-    <color name="select">#185FA5</color>
-    <color name="art_bg">#B5D4F4</color>
-    <color name="art_ink">#0C447C</color>
+    <!-- Same teal as the phone's stock Messages app; the other two are its light and dark shades. -->
+    <color name="select">#008CAA</color>
+    <color name="art_bg">#B3DDE6</color>
+    <color name="art_ink">#00617A</color>
 </resources>

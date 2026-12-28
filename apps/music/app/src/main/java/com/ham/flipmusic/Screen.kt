@@ -16,7 +16,11 @@ class Screen(
     val empty: String = "Nothing here yet",
     val sorting: SortedList? = null,
     val isOption: Boolean = false,
+    val isDetails: Boolean = false,
     val nowPlaying: Boolean = false,
+    val showsPosition: Boolean = false,
+    /** What was searched for, on a results screen. */
+    val query: String? = null,
     private val build: () -> List<Row> = { emptyList() },
 ) {
     var selected = 0
@@ -26,6 +30,9 @@ class Screen(
         cache = it
         selected = selected.coerceIn(0, maxOf(0, it.size - 1))
     }
+
+    /** The title, with the selected row's place in the list if [showsPosition], e.g. "Songs 12/119". */
+    val heading get() = if (showsPosition && rows.isNotEmpty()) "$title ${selected + 1}/${rows.size}" else title
 
     fun stale() { cache = null }
 
@@ -58,6 +65,9 @@ fun seekStep(repeats: Int) = when {
     repeats < 60 -> 2500
     else -> 5000
 }
+
+/** Paused, nothing on Now playing changes by itself except the volume readout, which has to clear. */
+fun progressKeepsMoving(playing: Boolean, showingVolume: Boolean) = playing || showingVolume
 
 fun formatTime(ms: Int): String {
     val s = maxOf(0, ms) / 1000
