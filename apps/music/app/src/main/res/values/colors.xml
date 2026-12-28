@@ -1,0 +1,9 @@
+<resources>
+    <color name="screen">#FFFFFF</color>
+    <color name="bar">#D1D1D1</color>
+    <color name="ink">#111111</color>
+    <color name="ink_soft">#5E5E5E</color>
+    <color name="select">#185FA5</color>
+    <color name="art_bg">#B5D4F4</color>
+    <color name="art_ink">#0C447C</color>
+</resources>

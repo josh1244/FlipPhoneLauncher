@@ -1,0 +1,62 @@
+# Flip Music
+
+An offline, iPod-style music player for the Alcatel 4051S (Android 8.1, 240x320, no
+touchscreen). It borrows Musicolet's best ideas, mainly multiple queues that each remember
+their place, and needs no touch and no internet permission.
+
+## Keys
+
+| Key | In lists | Now playing |
+|---|---|---|
+| Up / Down | Scroll; hold to go faster | Volume |
+| Left / Right | Back / open | Previous / next; hold to seek |
+| OK | Select | Play or pause |
+| Hold OK | Options for the selected item | Options for the song and queue |
+| Left soft key | Now playing | Shuffle |
+| Right soft key, Clear | Back | Back |
+| 1-9 | Open that item | Jump to 10-90% (0 restarts) |
+| `*` | Sort the list | |
+| `#` | | Repeat: off, all, one |
+
+Headset button: one click plays or pauses, two skips forward, three goes back, and each click
+from the fourth on jumps ahead 10 seconds.
+
+## How it behaves
+
+- **Queues.** Playing from an album, artist, folder or playlist opens it as its own queue, up
+  to 20; after that the least recently used one is dropped. Playing the same list again
+  reuses its queue. Once a queue is edited it is left alone, and the list gets a new one.
+- **Playlists.** Favorites, your own, Recently added, and any `.m3u` playlists Android has
+  picked up (read-only). A queue can be saved as a playlist.
+- **Folders** open level by level, subfolders first. Playing a song queues that folder's own
+  songs; hold OK on a folder and choose Play to include its subfolders.
+- **Sorting.** Songs, Albums, Artists, Folders and your playlists each remember their own order.
+  Press `*`, or hold OK and choose Sort by. Picking the current sort again reverses it.
+  Folders start in track number order. Songs inside an album stay in track order.
+- **Finding music.** Each time the app opens it looks for audio files Android hasn't indexed.
+  Files synced over USB can be listed as plain files, which hides them from music apps.
+- **Voice memos** in the recorder folders appear only under Folders, never in Songs or Shuffle.
+- **Cover art** comes from the song file, or a `cover.jpg` or `folder.jpg` beside it.
+
+Not included yet: lyrics, equalizer, sleep timer, tag editing, gapless playback.
+
+## Building
+
+Needs JDK 17 or 21. Gradle 8.13 won't run on the Java 25 bundled with newer Android Studio
+versions, so set `JAVA_HOME` if the build fails with only a version number.
+
+```sh
+./gradlew testDebugUnitTest assembleDebug
+adb install -r app/build/outputs/apk/debug/app-debug.apk
+```
+
+Builds are signed with `../basic-messaging/bmkey.jks`, so updates from any machine install in
+place and keep your queues and playlists.
+
+## Code
+
+- `PlayQueue.kt`: queues, shuffle and the 20-queue limit. `Player.kt`: playback, audio focus,
+  headset clicks. `PlayerService.kt`: keeps it alive, and the notification.
+- `Library.kt` reads Android's index; `Finder.kt` adds what it missed. `Store.kt` saves state.
+- `Folder.kt` builds the folder tree and `Sort.kt` holds the sort orders.
+- `Menus.kt` defines every list. `MainActivity.kt` draws them and handles the keys.

@@ -7,6 +7,9 @@ Software for the Alcatel Go Flip 2 (model 4051S, Android 8.1 / API 27, keypad + 
 - **[apps/launcher/](apps/launcher/)** — FlipPhoneLauncher, the home-screen launcher.
   Standard Android/Kotlin Gradle project. Signed, tag-triggered releases.
 
+- **[apps/music/](apps/music/)** — Flip Music, an offline iPod-style music player with multiple
+  queues, driven only by the keys. Standard Android/Kotlin Gradle project.
+
 - **[apps/basic-messaging/](apps/basic-messaging/)** — the Sunbeam "Basic Messaging"
   app (an AOSP Bugle fork) patched for this phone: top-left = Menu, top-right = Back,
   Search moved into the keypad menu, forced-nav-bar gap removed, tighter sizing, speech

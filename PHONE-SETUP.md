@@ -37,6 +37,9 @@ gh release download v1.21 --dir /tmp --pattern 'FlipPhoneLauncher-v1.21.apk'
 "$ADB" -s $DEV install -r -d -g apps/basic-weather/BasicWeather.apk            # com.basicphones.weather
 "$ADB" -s $DEV install -r -d -g apps/basic-camera/BasicCamera.apk              # com.basicphones.camera
 
+# Flip Music (built from apps/music with ./gradlew assembleDebug):
+"$ADB" -s $DEV install -r -d -g apps/music/app/build/outputs/apk/debug/app-debug.apk   # com.ham.flipmusic
+
 # Activity Launcher (third-party, vendored):
 "$ADB" -s $DEV install -r -d -g apps/activity-launcher/ActivityLauncher.apk    # de.szalkowski.activitylauncher
 

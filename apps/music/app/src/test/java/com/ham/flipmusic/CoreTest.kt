@@ -1,0 +1,171 @@
+package com.ham.flipmusic
+
+import org.json.JSONObject
+import org.junit.Assert.*
+import org.junit.Test
+import kotlin.random.Random
+
+class CoreTest {
+    private fun queue(vararg s: String, index: Int = 0) = PlayQueue(1, "Q", "src", s.toList(), index)
+    private fun track(id: Long, title: String, artist: String = "X", albumId: Long = 1, number: Int = 0, folder: String = "/sd/Music", added: Long = id) =
+        Track(id, "$folder/$title.mp3", title, artist, "Album $albumId", albumId, number, 1000, added)
+
+    @Test fun moveWrapsAndReportsTheEnd() {
+        val q = queue("a", "b", index = 0).apply { positionMs = 500 }
+        assertTrue(q.move(1)); assertEquals("b", q.current); assertEquals(0, q.positionMs)
+        assertFalse(q.move(1)); assertEquals("a", q.current)
+        q.move(-1); assertEquals("b", q.current)
+    }
+
+    @Test fun shuffleKeepsCurrentSongAndRestoresOrder() {
+        val q = queue("a", "b", "c", "d", index = 2)
+        q.setShuffle(true, Random(1))
+        assertEquals("c", q.current); assertEquals(0, q.index)
+        assertEquals(setOf("a", "b", "c", "d"), q.songs.toSet())
+        q.move(1)
+        val now = q.current
+        q.setShuffle(false)
+        assertEquals(listOf("a", "b", "c", "d"), q.songs); assertEquals(now, q.current)
+    }
+
+    @Test fun shuffleSurvivesSaving() {
+        val q = queue("a", "b", "c").apply { setShuffle(true, Random(2)); move(1) }
+        val back = PlayQueue.fromJson(JSONObject(q.toJson().toString()), q.index, 1234)
+        assertEquals(q.songs, back.songs); assertEquals(q.current, back.current); assertEquals(1234, back.positionMs)
+        back.setShuffle(false)
+        assertEquals(listOf("a", "b", "c"), back.songs)
+    }
+
+    @Test fun savedIndexPastTheEndIsClamped() = assertEquals("b", queue("a", "b", index = 9).current)
+
+    @Test fun removingSongsTracksTheCurrentOne() {
+        val q = queue("a", "b", "c", index = 1)
+        assertFalse(q.removeAt(0)); assertEquals("b", q.current)
+        assertTrue(q.removeAt(0)); assertEquals("c", q.current)
+        assertTrue(q.removeAt(0)); assertNull(q.current)
+    }
+
+    @Test fun playNextGoesRightAfterCurrentEvenShuffled() {
+        val q = queue("a", "b", "c").apply { setShuffle(true, Random(3)); playNext(listOf("x")) }
+        q.move(1); assertEquals("x", q.current)
+        q.setShuffle(false)
+        assertEquals(listOf("a", "b", "c", "x"), q.songs)
+    }
+
+    @Test fun reopeningAQueueKeepsItsPlace() {
+        val book = QueueBook()
+        val a = book.open("album:1", "A", listOf("a", "b"), 1).apply { positionMs = 700 }
+        book.open("album:2", "B", listOf("c"), 0)
+        assertSame(a, book.open("album:1", "A", listOf("a", "b"), 1)); assertEquals(700, a.positionMs)
+        assertSame(a, book.current); assertEquals(2, book.queues.size)
+        book.open("album:1", "A", listOf("a", "b"), 0); assertEquals("a", a.current); assertEquals(0, a.positionMs)
+    }
+
+    @Test fun editedQueueIsNotOverwritten() {
+        val book = QueueBook()
+        val a = book.open("album:1", "A", listOf("a"), 0).apply { add(listOf("z")) }
+        assertNotSame(a, book.open("album:1", "A", listOf("a"), 0)); assertTrue(a in book.queues)
+    }
+
+    @Test fun oldestQueueIsDroppedAtTheLimit() {
+        val book = QueueBook()
+        repeat(21) { book.open("album:$it", "$it", listOf("a"), 0) }
+        assertEquals(20, book.queues.size)
+        assertFalse(book.queues.any { it.name == "0" })
+        assertEquals(20, book.queues.map { it.id }.toSet().size)
+    }
+
+    @Test fun recordingsStayOutOfSongs() {
+        val lib = Library(listOf(track(1, "Memo", folder = "/sd/Sound Recorder"), track(2, "Song")))
+        assertEquals(listOf("Song"), lib.songs.map { it.title })
+        assertEquals(listOf("Music", "Sound Recorder"), lib.folders.single().folders.map { it.name })
+        assertEquals(listOf("Song"), lib.folders.single().allTracks(Order(Sort.FILE)).map { it.title })
+        assertEquals(listOf("Memo"), lib.folder("/sd/Sound Recorder")!!.allTracks(Order(Sort.FILE)).map { it.title })
+    }
+
+    @Test fun librarySorting() {
+        val lib = Library(listOf(track(1, "The Zoo", number = 1), track(2, "apple", number = 2), track(3, "Mid", number = 3)))
+        assertEquals(listOf("apple", "Mid", "The Zoo"), lib.songs.map { it.title })
+        assertEquals(listOf("The Zoo", "apple", "Mid"), lib.albums[0].tracks.map { it.title })
+        assertEquals("Mid", lib.recent[0].title)
+    }
+
+    @Test fun sameNamedFoldersShowTheirParent() {
+        val lib = Library(listOf(track(1, "a", folder = "/x/Rock/CD1"), track(2, "b", folder = "/x/Jazz/CD1")))
+        assertEquals("CD1 (Jazz)", lib.folderTitle("/x/Jazz/CD1")); assertEquals("Rock", lib.folderTitle("/x/Rock"))
+    }
+
+    @Test fun foldersNest() {
+        val card = "/storage/8801-1923"
+        val lib = Library(listOf(
+            track(1, "b", folder = "$card/Music/Zelda/CD 1"), track(2, "a", folder = "$card/Music/Zelda/CD 2"),
+            track(3, "loose", folder = "$card/Music"), track(4, "p", folder = "/storage/emulated/0"),
+        ))
+        assertEquals(listOf("SD card", "Phone"), lib.folders.map { it.name })
+        val music = lib.folders[0].folders.single()
+        assertEquals("Music", music.name); assertEquals(listOf("loose"), music.tracks.map { it.title })
+        assertEquals(listOf("CD 1", "CD 2"), music.folders.single().folders.map { it.name })
+        assertEquals(listOf("b", "a", "loose"), music.allTracks(Order(Sort.FILE)).map { it.title })
+        assertNull(lib.folder("$card/Gone"))
+    }
+
+    @Test fun sortChoices() {
+        val a = track(1, "Zed", "Abba", 2, 2); val b = track(2, "The Ant", "Cure", 1, 1); val c = track(3, "Moo", "Abba", 2, 1)
+        fun by(s: Sort) = sortTracks(listOf(a, b, c), Order(s)).map { it.title }
+        assertEquals(listOf("The Ant", "Moo", "Zed"), by(Sort.TITLE)); assertEquals(listOf("Moo", "Zed", "The Ant"), by(Sort.ARTIST))
+        assertEquals(listOf("The Ant", "Moo", "Zed"), by(Sort.ALBUM)); assertEquals(listOf("Moo", "The Ant", "Zed"), by(Sort.NEWEST))
+        assertEquals(listOf("Zed", "The Ant", "Moo"), by(Sort.LISTED))
+        val albums = Library.albumsOf(listOf(a.copy(year = 1980), b.copy(year = 1990), c))
+        assertEquals(listOf("Album 1", "Album 2"), sortGroups(albums, Order(Sort.YEAR)).map { it.name })
+        assertEquals(listOf("Album 2", "Album 1"), sortGroups(albums, Order(Sort.COUNT)).map { it.name })
+        assertEquals(listOf("Album 2", "Album 1"), sortGroups(albums, Order(Sort.ARTIST)).map { it.name })
+    }
+
+    @Test fun playlistsRoundTrip() {
+        val p = Playlists().apply { create("Gym").songs += "a"; favorites.songs += "b" }
+        val back = Playlists(p.toJson())
+        assertEquals(listOf("Favorites", "Gym"), back.all.map { it.name }); assertEquals(listOf("a"), back.all[1].songs)
+    }
+
+    @Test fun listMovement() {
+        val s = Screen("t") { List(20) { Row("$it") {} } }
+        s.move(-1, true); assertEquals(19, s.selected)
+        s.scroll(8); assertEquals(12, s.top)
+        s.move(5, false); assertEquals(19, s.selected)
+        s.move(1, true); s.scroll(8); assertEquals(0, s.top)
+    }
+
+    @Test fun headsetClicksAndTimes() {
+        assertEquals(listOf(HeadsetAction.TOGGLE, HeadsetAction.NEXT, HeadsetAction.PREVIOUS, HeadsetAction.NONE), (1..4).map(::headsetAction))
+        assertEquals("1:05", formatTime(65_000)); assertEquals("1:01:01", formatTime(3_661_000)); assertEquals("0:00", formatTime(-5))
+    }
+
+    @Test fun findsAudioButSkipsHiddenPlaces() {
+        val root = java.nio.file.Files.createTempDirectory("music").toFile()
+        try {
+            for (f in listOf("Music/Disc 1/a.MP3", "b.flac", "Music/cover.jpg", "Android/data/c.mp3", ".trash/d.mp3", "Memes/e.mp3", "Memes/.nomedia"))
+                java.io.File(root, f).apply { parentFile!!.mkdirs(); writeText("x") }
+            assertEquals(setOf("a.MP3", "b.flac"), findAudio(root).map { java.io.File(it).name }.toSet())
+        } finally { root.deleteRecursively() }
+    }
+
+    @Test fun storageRootsGetReadableNames() {
+        assertEquals("SD card", folderLabel("/storage/8801-1923")); assertEquals("Phone", folderLabel("/storage/emulated/0"))
+        assertEquals("Music", folderLabel("/storage/8801-1923/Music")); assertTrue(isRecording("/storage/x/SoundRecorder/a.amr"))
+        assertTrue(isAlertSound("/storage/x/Notifications/a.mp3")); assertFalse(isAlertSound("/storage/x/Music/Alarms Song.mp3"))
+    }
+
+    @Test fun trackNumberDurationAndReverse() {
+        val a = track(1, "a", number = 2001).copy(durationMs = 30); val b = track(2, "b", number = 2).copy(durationMs = 10)
+        val c = track(3, "c").copy(durationMs = 20); val d = track(4, "d", number = 1).copy(durationMs = 40)
+        fun by(o: Order) = sortTracks(listOf(a, b, c, d), o).joinToString("") { it.title }
+        assertEquals("dbac", by(Order(Sort.TRACK))); assertEquals("abdc", by(Order(Sort.TRACK, true)))
+        assertEquals("dacb", by(Order(Sort.DURATION))); assertEquals("bcad", by(Order(Sort.DURATION, false)))
+        assertEquals("dcba", by(Order(Sort.TITLE, true))); assertEquals("dcba", by(Order(Sort.LISTED, true)))
+        // Reversing by artist leaves each album in track order.
+        assertEquals("cdba", by(Order(Sort.ARTIST, true)))
+        assertEquals(Order(Sort.TITLE, true), Order(Sort.TITLE).pick(Sort.TITLE)); assertEquals(Order(Sort.DURATION, true), Order(Sort.TITLE).pick(Sort.DURATION))
+        val albums = Library.albumsOf(listOf(a.copy(albumId = 1, year = 1980), b.copy(albumId = 2, year = 1990), c.copy(albumId = 3)))
+        assertEquals(listOf(1L, 2L, 3L), sortGroups(albums, Order(Sort.YEAR, false)).map { it.tracks[0].albumId })
+    }
+}

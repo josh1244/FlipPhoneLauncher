@@ -1,0 +1,9 @@
+<resources>
+    <!-- Fullscreen like an iPod; translucent nav removes this phone's black bottom strip. -->
+    <style name="Theme.FlipMusic" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowFullscreen">true</item>
+        <item name="android:windowTranslucentNavigation">true</item>
+        <item name="android:windowBackground">@color/screen</item>
+        <item name="android:colorAccent">@color/select</item>
+    </style>
+</resources>
