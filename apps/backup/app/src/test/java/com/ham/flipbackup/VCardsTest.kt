@@ -26,8 +26,8 @@ class VCardsTest {
     }
 
     @Test fun onlyContactsThePhoneLacksAreRestored() {
-        assertEquals(listOf(bob), missingVCards(listOf(ann, bob), listOf(ann)))
-        assertEquals(emptyList<String>(), missingVCards(listOf(ann, bob), listOf(bob, ann, card("New"))))
-        assertEquals("two identical contacts, one left", listOf(ann), missingVCards(listOf(ann, ann), listOf(ann)))
+        assertEquals(listOf(bob), missingFrom(listOf(ann, bob), listOf(ann)))
+        assertEquals(emptyList<String>(), missingFrom(listOf(ann, bob), listOf(bob, ann, card("New"))))
+        assertEquals("two identical contacts, one left", listOf(ann), missingFrom(listOf(ann, ann), listOf(ann)))
     }
 }

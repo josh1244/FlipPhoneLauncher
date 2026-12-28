@@ -7,7 +7,7 @@ Software for the Alcatel Go Flip 2 (model 4051S, Android 8.1 / API 27, keypad + 
 - **[apps/launcher/](apps/launcher/)** — FlipPhoneLauncher, the home-screen launcher.
   Standard Android/Kotlin Gradle project. Signed, tag-triggered releases.
 
-- **[apps/backup/](apps/backup/)** — Flip Backup, which saves contacts, the launcher's layout and Flip
+- **[apps/backup/](apps/backup/)** — Flip Backup, which saves contacts, calls, the calendar, the launcher's layout and Flip
   Music to the SD card in formats other phones can open.
 - **[apps/music/](apps/music/)** — Flip Music, an offline iPod-style music player with multiple
   queues, driven only by the keys. Standard Android/Kotlin Gradle project.

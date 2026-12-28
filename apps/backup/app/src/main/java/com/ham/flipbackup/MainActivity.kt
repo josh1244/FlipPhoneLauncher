@@ -24,6 +24,7 @@ import android.widget.Toast
 private const val CARD_ACCESS = 1
 private const val CARD_ACCESS_THEN_BACK_UP = 2
 private const val PERMISSIONS = 3
+private const val ITEM_PERMISSIONS = 4
 
 /** Draws the current list, routes the keys and does the slow work. What the lists hold is in [Menus]. */
 class MainActivity : Activity() {
@@ -35,6 +36,9 @@ class MainActivity : Activity() {
     val card by lazy { BackupCard(this) }
     private val main = Handler(Looper.getMainLooper())
     private var busy = false
+
+    /** Waiting for Android's access question. */
+    private var turningOn: BackupItem? = null
 
     override fun onCreate(state: Bundle?) {
         super.onCreate(state)
@@ -60,7 +64,22 @@ class MainActivity : Activity() {
         draw()
     }
 
-    override fun onRequestPermissionsResult(code: Int, names: Array<String>, results: IntArray) = draw()
+    override fun onRequestPermissionsResult(code: Int, names: Array<String>, results: IntArray) {
+        val item = turningOn.takeIf { code == ITEM_PERMISSIONS }
+        if (item != null && item.problem(this) == null) Settings(this).setOn(item, true)
+        else if (item != null) say("Android didn’t allow it")
+        draw()
+    }
+
+    fun turnOn(item: BackupItem) {
+        val needed = item.permissions.filter { !hasPermission(this, it) }
+        if (needed.isEmpty()) {
+            Settings(this).setOn(item, true)
+            return draw()
+        }
+        turningOn = item
+        requestPermissions(needed.toTypedArray(), ITEM_PERMISSIONS)
+    }
 
     // Backing up and restoring
 
@@ -99,13 +118,13 @@ class MainActivity : Activity() {
             if (unsaved.isNotEmpty()) return@work listOf(Line("Nothing was restored.", true), Line("Couldn’t back up what you have now first: ${safety.message}."))
             chosen.map { step ->
                 when (val item = step.item) {
-                    is AppItem -> try { item.restore(this, step.saved); Line("${item.label}: restored") } catch (e: Exception) {
-                        Log.e("FlipBackup", "Couldn't restore ${item.label}", e)
-                        Line("${item.label}: failed, not changed", true)
-                    }
                     ContactsItem -> {
                         contacts = ContactsItem.missing(this, step.saved)
                         Line("Contacts: sent ${contacts.size} to the Contacts app")
+                    }
+                    else -> try { Line("${item.label}: ${item.restore(this, step.saved)}") } catch (e: Exception) {
+                        Log.e("FlipBackup", "Couldn't restore ${item.label}", e)
+                        Line("${item.label}: ${if (item is AppItem) "failed, not changed" else "couldn’t add everything"}", true)
                     }
                 }
             }

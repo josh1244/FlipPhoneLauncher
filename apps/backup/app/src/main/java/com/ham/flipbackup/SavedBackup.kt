@@ -7,11 +7,16 @@ import java.util.Date
 import java.util.Locale
 
 const val CONTACTS = "contacts"
+const val CALLS = "calls"
+const val CALENDAR = "calendar"
 const val LAUNCHER = "launcher"
 const val MUSIC = "music"
 
 /** Where each item is in a backup folder. Everything outside "Flip apps" is for other apps and phones to use. */
-val PLACES = mapOf(CONTACTS to "contacts.vcf", LAUNCHER to "Flip apps/launcher.json", MUSIC to "Flip apps/flip-music.json")
+val PLACES = mapOf(
+    CONTACTS to "contacts.vcf", CALLS to "calls.xml", CALENDAR to "calendar.ics",
+    LAUNCHER to "Flip apps/launcher.json", MUSIC to "Flip apps/flip-music.json",
+)
 
 /** One backup on the card. [files] are the items it holds. */
 class SavedBackup(val time: Long, val files: Map<String, File>)

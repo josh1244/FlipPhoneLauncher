@@ -41,7 +41,7 @@ class Menus(private val ui: MainActivity) {
     private fun choices() = Screen("What to back up") {
         items.map { item ->
             val on = settings.isOn(item)
-            Row(item.label, item.problem(ui).orEmpty(), checked = on, verb = if (on) "Turn off" else "Turn on") { settings.setOn(item, !on); ui.draw() }
+            Row(item.label, item.problem(ui).orEmpty(), checked = on, verb = if (on) "Turn off" else "Turn on") { if (on) { settings.setOn(item, false); ui.draw() } else ui.turnOn(item) }
         }
     }
 

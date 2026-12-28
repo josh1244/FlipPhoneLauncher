@@ -17,7 +17,6 @@ class Settings(context: Context) {
         @SuppressLint("ApplySharedPref")
         set(v) { prefs.edit().putString("writing", v).commit() }
 
-    /** Stored as what's off, so an item added in a later version starts on. */
-    fun isOn(item: BackupItem) = !prefs.getBoolean("skip_${item.id}", false)
+    fun isOn(item: BackupItem) = !prefs.getBoolean("skip_${item.id}", item.startsOff)
     fun setOn(item: BackupItem, on: Boolean) = prefs.edit().putBoolean("skip_${item.id}", !on).apply()
 }

@@ -3,6 +3,11 @@
 
     <!-- Reads contacts but can't change them: restoring goes through the phone's Contacts app. -->
     <uses-permission android:name="android.permission.READ_CONTACTS" />
+    <!-- Asked for only when call history or the calendar is chosen. Writing is for restoring. -->
+    <uses-permission android:name="android.permission.READ_CALL_LOG" />
+    <uses-permission android:name="android.permission.WRITE_CALL_LOG" />
+    <uses-permission android:name="android.permission.READ_CALENDAR" />
+    <uses-permission android:name="android.permission.WRITE_CALENDAR" />
     <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32" />
     <!-- Needed for the automatic backup to stay scheduled after a restart. -->
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />

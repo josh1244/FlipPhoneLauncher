@@ -14,33 +14,29 @@ class RestoreQuestion(val headline: String, val detail: String, val action: Stri
 
 /** One thing that can be backed up. Its slow calls belong off the main thread. */
 sealed class BackupItem(val id: String, val label: String) {
+    /** What Android must allow first. */
+    open val permissions: List<String> = emptyList()
+
+    /** Off until it's chosen, because that's when Android asks for access. */
+    open val startsOff = false
+
     /** Null when it can be backed up. */
     abstract fun problem(context: Context): String?
 
     /** Files by path in the backup folder. Empty if there is nothing to save. */
     abstract fun export(context: Context): Map<String, String>
     abstract fun question(context: Context, saved: String): RestoreQuestion
+
+    /** Says what it did, and throws if it couldn't do all of it. */
+    abstract fun restore(context: Context, saved: String): String
 }
 
-object ContactsItem : BackupItem(CONTACTS, "Contacts") {
-    override fun problem(context: Context) = if (hasPermission(context, Manifest.permission.READ_CONTACTS)) null else "Not allowed"
-
-    override fun export(context: Context): Map<String, String> {
-        val cards = readContacts(context)
-        return if (cards.isEmpty()) emptyMap() else mapOf(PLACES.getValue(CONTACTS) to joinVCards(cards))
-    }
-
-    fun missing(context: Context, saved: String) = missingVCards(splitVCards(saved), readContacts(context))
-
-    override fun question(context: Context, saved: String): RestoreQuestion {
-        val total = splitVCards(saved).size
-        val headline = "This backup has ${if (total == 1) "1 contact" else "$total contacts"}."
-        if (total == 0) return RestoreQuestion("No contacts in this file.", "It may be damaged.")
-        val missing = missing(context, saved).size
-        if (missing == 0) return RestoreQuestion(headline, "They’re all on your phone already, so there’s nothing to add.")
-        val verb = if (missing == 1) "isn’t on your phone, or has" else "aren’t on your phone, or have"
-        return RestoreQuestion(headline, "$missing $verb changed since. Nothing is deleted.", "Add $missing", "add $missing")
-    }
+object ContactsItem : ListItem<String>(CONTACTS, "Contacts", "contact", "contacts") {
+    override val permissions = listOf(Manifest.permission.READ_CONTACTS)
+    override fun read(context: Context) = readContacts(context)
+    override fun parse(saved: String) = splitVCards(saved)
+    override fun join(all: List<String>) = joinVCards(all)
+    override fun restore(context: Context, saved: String): String = throw UnsupportedOperationException("The phone's Contacts app adds these")
 }
 
 /** An app of ours that shares its own data. It checks that the asker really is this app. */
@@ -72,7 +68,10 @@ class AppItem(id: String, label: String, private val packageName: String, privat
         return RestoreQuestion(replaces, "The backup has $holds", "Replace", "replace")
     }
 
-    fun restore(context: Context, saved: String) { ask(context, "restore", saved) }
+    override fun restore(context: Context, saved: String): String {
+        ask(context, "restore", saved)
+        return "restored"
+    }
 
     private fun ask(context: Context, method: String, data: String?): Bundle {
         val client = context.contentResolver.acquireUnstableContentProviderClient(authority) ?: throw IOException("$label isn't sharing its data")
@@ -103,6 +102,8 @@ class AppItem(id: String, label: String, private val packageName: String, privat
 /** In the order they're listed and asked about. */
 fun backupItems(context: Context): List<BackupItem> = listOf(
     ContactsItem,
+    CallsItem,
+    CalendarItem,
     AppItem(LAUNCHER, "Launcher", context.getString(R.string.launcher_package), "Replaces your current layout."),
     AppItem(MUSIC, "Flip Music", "com.ham.flipmusic", "Replaces what Flip Music has. Songs aren’t touched."),
 )
