@@ -78,6 +78,7 @@ class LauncherSettingsTest {
         fun apps(id: String) = folders.getJSONObject(id).getJSONArray("apps").toList()
         assertEquals(listOf("com.ham.flipphonelauncher/${RecentAppsActivity::class.java.name}"), apps("1"))
         assertTrue("com.ham.flipphonelauncher/${LauncherSettingsActivity::class.java.name}" in apps("9"))
+        assertTrue("com.ham.flipbackup/com.ham.flipbackup.MainActivity" in apps("9"))
     }
 
     @Test fun newAppsStartInNameOrderUnlessTheFolderWasArranged() {

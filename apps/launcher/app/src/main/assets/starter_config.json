@@ -61,6 +61,7 @@
       "name": "System",
       "apps": [
         "com.android.settings/com.android.settings.Settings",
+        "com.ham.flipbackup/com.ham.flipbackup.MainActivity",
         "com.ham.flipphonelauncher/com.ham.flipphonelauncher.settings.LauncherSettingsActivity",
         "com.vzw.hss.myverizon/com.vzw.hss.myverizon.ui.activities.LauncherActivity",
         "io.github.sspanak.tt9/io.github.sspanak.tt9.preferences.PreferencesActivity",
