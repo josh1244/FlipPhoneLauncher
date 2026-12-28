@@ -1,8 +1,12 @@
 package com.ham.flipmusic
 
 import android.Manifest
+import android.app.Activity
 import android.app.Application
+import android.content.BroadcastReceiver
 import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
 import android.content.pm.PackageManager
 import android.database.ContentObserver
 import android.os.Build
@@ -12,11 +16,15 @@ import android.provider.MediaStore
 import android.util.Log
 import java.util.concurrent.Executors
 
+/** The launcher asks this when the phone opens. RESULT_OK means a song is playing. */
+private const val IS_PLAYING = "com.ham.flipmusic.IS_PLAYING"
+
 /** Holds the library, playlists and player, which outlive any screen. */
 class App : Application() {
     lateinit var store: Store
     lateinit var playlists: Playlists
     lateinit var player: Player
+    lateinit var outerScreen: OuterScreen
     var library = Library()
         private set
     var libraryReady = false
@@ -31,11 +39,21 @@ class App : Application() {
     private var observing = false
     private val finder by lazy { Finder(this) }
 
+    private val playingAsked = object : BroadcastReceiver() {
+        override fun onReceive(context: Context, intent: Intent) {
+            if (isOrderedBroadcast && player.playing) resultCode = Activity.RESULT_OK
+        }
+    }
+
     override fun onCreate() {
         super.onCreate()
         store = Store(this)
         playlists = store.loadPlaylists()
         player = Player(this)
+        outerScreen = OuterScreen(this)
+        player.onOuterScreen = outerScreen::update
+        if (Build.VERSION.SDK_INT >= 33) registerReceiver(playingAsked, IntentFilter(IS_PLAYING), RECEIVER_EXPORTED)
+        else registerReceiver(playingAsked, IntentFilter(IS_PLAYING))
         load()
     }
 

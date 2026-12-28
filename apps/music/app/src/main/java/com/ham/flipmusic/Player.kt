@@ -34,13 +34,16 @@ fun headsetAction(clicks: Int) = when (clicks) {
     else -> HeadsetAction.NONE
 }
 
+/** The new level if a broadcast says the music volume really moved, else null. */
+fun movedMusicVolume(stream: Int, before: Int, now: Int) = now.takeIf { stream == AudioManager.STREAM_MUSIC && it >= 0 && it != before }
+
 /** Only turning music down to 0 pauses it, so a song can still be started while silent. */
 fun volumePauses(stream: Int, before: Int, now: Int) = stream == AudioManager.STREAM_MUSIC && before > 0 && now == 0
 
 fun volumeResumes(stream: Int, before: Int, now: Int) = stream == AudioManager.STREAM_MUSIC && before == 0 && now > 0
 
 // Android sends this for every volume change but leaves its names out of the public API.
-private const val VOLUME_CHANGED = "android.media.VOLUME_CHANGED_ACTION"
+const val VOLUME_CHANGED = "android.media.VOLUME_CHANGED_ACTION"
 
 /** Plays the current queue. Main thread only. */
 class Player(private val app: App) {
@@ -56,6 +59,7 @@ class Player(private val app: App) {
 
     var onScreen: (() -> Unit)? = null
     var onService: (() -> Unit)? = null
+    var onOuterScreen: (() -> Unit)? = null
 
     private val main = Handler(Looper.getMainLooper())
     private val audio = app.getSystemService(Context.AUDIO_SERVICE) as AudioManager
@@ -105,7 +109,7 @@ class Player(private val app: App) {
     val session = MediaSession(app, "FlipMusic")
 
     private val saveTick = object : Runnable {
-        override fun run() { savePosition(); main.postDelayed(this, 10_000) }
+        override fun run() { savePosition(); onOuterScreen?.invoke(); main.postDelayed(this, 10_000) }
     }
     private val finishClicks = Runnable {
         val action = headsetAction(clicks)
@@ -353,6 +357,7 @@ class Player(private val app: App) {
         updateSession()
         onScreen?.invoke()
         onService?.invoke()
+        onOuterScreen?.invoke()
     }
 
     private fun updateSession() {

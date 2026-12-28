@@ -32,12 +32,17 @@ class Menus(private val app: App, private val ui: MainActivity) {
 
     private fun settings() = Screen("Settings") {
         val store = app.store
-        listOf(
+        listOfNotNull(
             Row("Pause at volume 0", if (store.pauseAtZeroVolume) "On" else "Off") {
                 store.pauseAtZeroVolume = !store.pauseAtZeroVolume; ui.refresh()
             },
             Row("Player background", if (store.coverBackground) "Cover" else "White") {
                 store.coverBackground = !store.coverBackground; ui.refresh()
+            },
+            app.outerScreen.display?.let {
+                Row("Show on outer screen", if (store.outerScreen) "On" else "Off") {
+                    store.outerScreen = !store.outerScreen; app.outerScreen.update(); ui.refresh()
+                }
             },
         )
     }

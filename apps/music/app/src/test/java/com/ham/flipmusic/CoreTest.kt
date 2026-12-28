@@ -242,4 +242,20 @@ class CoreTest {
         s.openResults(Screen("Two", query = "two")); s.push(Screen("Options", isOption = true)); s.openPlaying(playing())
         assertEquals("Two Main", s.backPath())
     }
+
+    @Test fun outerScreenTitleAndBackdrop() {
+        assertEquals("Fishing Game Hit", shortTitle("Fishing Game Hit\uFF0F\u3064\u308A")); assertEquals("AC/DC", shortTitle("AC/DC"))
+        assertEquals("\uFF0F", shortTitle("\uFF0F"))
+        val white = -1; val black = 0xFF000000.toInt()
+        assertTrue(blurredBackdrop(IntArray(64) { white }, 8).all { contrastWithWhite(it) >= 4.5 })
+        // Half white, half black: the edge between them should soften, and the left stay left.
+        val halves = blurredBackdrop(IntArray(1024) { if (it % 32 < 16) white else black }, 32)
+        val row = halves.slice(0 until 32).map { it and 255 }
+        assertEquals(row.sortedDescending(), row); assertTrue(row.distinct().size > 4); assertEquals(0, row.last())
+    }
+
+    @Test fun outerScreenShowsOnlyRealMusicVolumeChanges() {
+        assertEquals(5, movedMusicVolume(3, 4, 5)); assertEquals(0, movedMusicVolume(3, 1, 0))
+        assertEquals(null, movedMusicVolume(3, 5, 5)); assertEquals(null, movedMusicVolume(2, 4, 5)); assertEquals(null, movedMusicVolume(3, 4, -1))
+    }
 }

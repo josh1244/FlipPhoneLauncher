@@ -23,9 +23,9 @@ private fun readableTint(pixels: IntArray, from: Int, to: Int): Int {
     return color
 }
 
-private fun channels(color: Int) = listOf(color shr 16 and 255, color shr 8 and 255, color and 255)
+internal fun channels(color: Int) = listOf(color shr 16 and 255, color shr 8 and 255, color and 255)
 
-private fun pack(rgb: List<Double>) = rgb.fold(255) { all, c -> (all shl 8) or c.toInt() }
+internal fun pack(rgb: List<Double>) = rgb.fold(255) { all, c -> (all shl 8) or c.toInt() }
 
 /** The WCAG contrast ratio, where 7 is the strictest standard for small text. */
 fun contrastWithWhite(color: Int): Double {

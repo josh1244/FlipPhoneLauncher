@@ -8,4 +8,5 @@
     <color name="select">#008CAA</color>
     <color name="art_bg">#B3DDE6</color>
     <color name="art_ink">#00617A</color>
+    <color name="outer_plain">#20262B</color>
 </resources>

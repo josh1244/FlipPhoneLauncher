@@ -26,6 +26,10 @@ class Store(context: Context) {
         get() = prefs.getBoolean("cover_background", true)
         set(v) = prefs.edit().putBoolean("cover_background", v).apply()
 
+    var outerScreen: Boolean
+        get() = prefs.getBoolean("outer_screen", false)
+        set(v) = prefs.edit().putBoolean("outer_screen", v).apply()
+
     fun order(list: SortedList): Order {
         val saved = prefs.getString("sort_${list.name}", null)
         val by = list.choices.find { it.name == saved } ?: return Order(list.choices[0])

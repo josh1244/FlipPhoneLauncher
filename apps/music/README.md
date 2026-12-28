@@ -42,6 +42,10 @@ from the fourth on jumps ahead 10 seconds.
 - **Voice memos** in the recorder folders appear only under Folders, never in Songs or Shuffle.
 - **Settings** has pausing at volume 0 (on by default) and the Now playing background: cover
   colors or white. A song paused this way resumes when you turn the volume up.
+- **Outer screen** (in Settings, off by default) shows the time, cover, title and progress while
+  music plays, plus the volume when you change it. It steps aside for calls or when paused.
+- **Opening the phone** while music plays goes to Now playing instead of the home screen. FlipPhone
+  Launcher does this, by asking Flip Music whether a song is playing.
 - **Cover art** comes from the song file, or a `cover.jpg` or `folder.jpg` beside it.
 
 Not included yet: lyrics, equalizer, sleep timer, tag editing, gapless playback.
