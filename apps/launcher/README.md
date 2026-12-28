@@ -29,6 +29,7 @@ middle (OK) opens the App Menu, right opens the Shortcuts menu.
 - Each D-pad direction can launch an assigned app. Hold OK and press a direction to pick the
   app for that direction (the picker includes a "Recent Apps" entry).
 - The call key opens the recent-calls log.
+- Opening the phone while Flip Music is playing goes straight to its Now playing screen.
 
 **App Menu (OK from Home).** Lists installed apps grouped into folders. Toggle between list
 and grid with the left softkey; the choice is remembered. Apps are numbered by folder, so

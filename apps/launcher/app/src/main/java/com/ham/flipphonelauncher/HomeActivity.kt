@@ -63,6 +63,8 @@ class HomeActivity : AppCompatActivity() {
         }
     }
 
+    private val reopenMusic = ReopenMusic()
+
     override fun onResume() {
         super.onResume()
         // Always return to home menu on resume (e.g. after closing an app)
@@ -187,6 +189,7 @@ class HomeActivity : AppCompatActivity() {
             addDataScheme("package")
         }
         registerReceiver(packageChangeReceiver, pkgFilter)
+        ContextCompat.registerReceiver(this, reopenMusic, IntentFilter(ReopenMusic.PHONE_OPENED), ContextCompat.RECEIVER_EXPORTED)
 
         ensureDefaultMessagingApp()
 	}
@@ -215,6 +218,7 @@ class HomeActivity : AppCompatActivity() {
     override fun onDestroy() {
         super.onDestroy()
         try { unregisterReceiver(packageChangeReceiver) } catch (_: Exception) {}
+        try { unregisterReceiver(reopenMusic) } catch (_: Exception) {}
     }
 
     fun updateState(newState: LauncherState) {
