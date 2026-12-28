@@ -1,14 +1,19 @@
 package com.ham.flipmusic
 
-/** One line in a list. [options] fills the menu that holding OK opens; [jump] is the name fast scrolling shows a letter for. */
+/** One line in a list. [options] fills the menu the right soft key opens, as does holding OK unless [hold] is set; [jump] is the name fast scrolling shows a letter for. [checked] draws a box. */
 class Row(
     val label: String,
     val detail: String = "",
     val opens: Boolean = false,
     val options: (() -> List<Row>)? = null,
     val jump: String? = null,
+    val checked: Tick? = null,
+    val hold: (() -> Unit)? = null,
     val action: () -> Unit,
 )
+
+/** The right soft key on a checklist. */
+class RightKey(val label: String, val press: () -> Unit)
 
 /** A list screen, or Now playing when [nowPlaying] is set. Rows are rebuilt after [stale]. */
 class Screen(
@@ -21,6 +26,9 @@ class Screen(
     val showsPosition: Boolean = false,
     /** What was searched for, on a results screen. */
     val query: String? = null,
+    /** Set on a checklist, where the left soft key is Cancel. */
+    val rightKey: RightKey? = null,
+    private val liveTitle: (() -> String)? = null,
     private val build: () -> List<Row> = { emptyList() },
 ) {
     var selected = 0
@@ -32,7 +40,7 @@ class Screen(
     }
 
     /** The title, with the selected row's place in the list if [showsPosition], e.g. "Songs 12/119". */
-    val heading get() = if (showsPosition && rows.isNotEmpty()) "$title ${selected + 1}/${rows.size}" else title
+    val heading get() = liveTitle?.invoke() ?: if (showsPosition && rows.isNotEmpty()) "$title ${selected + 1}/${rows.size}" else title
 
     fun stale() { cache = null }
 

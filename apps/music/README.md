@@ -71,7 +71,7 @@ accents.
 
 <img src="screenshots/playlists.png" alt="Song options and the Playlists menu">
 
-Make your own playlists, or save a queue as one. Most played, Recently played and Not played
+Make your own playlists, or save a queue as one from the Queues list. Most played, Recently played and Not played
 fill themselves in.
 
 </td>
@@ -133,7 +133,8 @@ playing.
 | Up / Down | Scroll; hold to go faster | Volume |
 | Left / Right | Back / open | Previous / next; hold to seek |
 | OK | Select | Play or pause |
-| Right soft key, hold OK | Options for the selected item | Options for the song and queue |
+| Right soft key | Options for the selected item | Options for the song, shuffle and repeat |
+| Hold OK | Select several songs; Options for anything else | Options |
 | Left soft key | Now playing | Current queue |
 | Clear | Back | Back |
 | 1-9 | Open that item | Jump to 10-90% (0 restarts) |
@@ -150,6 +151,12 @@ from the fourth on jumps ahead 10 seconds.
 - **Queues.** Past 20, the least recently used one is dropped. Playing the same list again reuses
   its queue. Once a queue is edited it is left alone, and the list gets a new one. Search results
   share one queue.
+- **Add to playlist** is a checklist. Tick or untick playlists with OK, then press Save, the right soft
+  key. Unticking one takes the song out of it. A dash means the playlist has only some of the songs.
+  Cancel or Back changes nothing.
+- **Hold OK on a song** to select several. OK ticks more, and the right soft key opens the options for
+  all of them. In a queue, that includes removing them.
+- **Alarm, ringtone and notification sounds** are left out, even copies kept outside their usual folders.
 - **Playlists** also shows any `.m3u` playlists Android has picked up (read-only).
 - **Plays.** A song counts once you've heard 30 seconds of it, or half if it's shorter; skipping
   ahead and pausing don't count. Not played means not in the last 30 days. Plays go by file path,

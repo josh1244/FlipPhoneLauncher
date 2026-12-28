@@ -42,6 +42,13 @@ private val ALERT_FOLDERS = setOf("ringtones", "notifications", "alarms")
 
 fun isAlertSound(path: String) = path.lowercase().split('/').any { it in ALERT_FOLDERS }
 
+/** A ringtone, alarm or notification sound Android knows about. */
+class AlertSound(val title: String, val durationMs: Int)
+
+/** Copies of alert sounds outside those folders count as music to Android, e.g. "Ahead (Alarm)". */
+fun isAlertCopy(title: String, durationMs: Int, alerts: List<AlertSound>) =
+    alerts.any { it.durationMs == durationMs && title.startsWith(it.title, ignoreCase = true) }
+
 class Library(all: List<Track> = emptyList(), val systemPlaylists: List<Group> = emptyList()) {
     private val byPath = all.associateBy { it.path }
 
@@ -75,21 +82,33 @@ class Library(all: List<Track> = emptyList(), val systemPlaylists: List<Group> =
 
         fun load(context: Context): Library {
             val tracks = ArrayList<Track>()
+            val alerts = loadAlerts(context)
             val m = MediaStore.Audio.Media.EXTERNAL_CONTENT_URI
             val cols = arrayOf("_id", "_data", "title", "artist", "album", "album_id", "track", "duration", "date_added", "year")
             // is_music is blank, not 1, for files Android first saw as plain files over USB.
             context.contentResolver.query(m, cols + "is_music", "is_music != 0 OR is_music IS NULL", null, null)?.use { c ->
                 while (c.moveToNext()) {
                     val path = c.getString(1) ?: continue
-                    if (c.isNull(10) && isAlertSound(path)) continue
+                    val title = c.getString(2) ?: File(path).name
+                    if (c.isNull(10) && isAlertSound(path) || isAlertCopy(title, c.getInt(7), alerts)) continue
                     tracks += Track(
-                        c.getLong(0), path, c.getString(2) ?: File(path).name,
+                        c.getLong(0), path, title,
                         known(c.getString(3), "Unknown artist"), folderLabel(known(c.getString(4), "Unknown album")),
                         c.getLong(5), c.getInt(6), c.getInt(7), c.getLong(8), c.getInt(9)
                     )
                 }
             }
             return Library(tracks, loadPlaylists(context, tracks.associateBy { it.id }))
+        }
+
+        private fun loadAlerts(context: Context): List<AlertSound> {
+            val sounds = ArrayList<AlertSound>()
+            for (uri in listOf(MediaStore.Audio.Media.INTERNAL_CONTENT_URI, MediaStore.Audio.Media.EXTERNAL_CONTENT_URI)) {
+                context.contentResolver.query(uri, arrayOf("title", "duration"), "is_music = 0 AND (is_alarm != 0 OR is_ringtone != 0 OR is_notification != 0)", null, null)?.use { c ->
+                    while (c.moveToNext()) if (!c.getString(0).isNullOrBlank() && c.getInt(1) > 0) sounds += AlertSound(c.getString(0), c.getInt(1))
+                }
+            }
+            return sounds
         }
 
         private fun known(s: String?, fallback: String) = if (s.isNullOrBlank() || s == "<unknown>") fallback else s

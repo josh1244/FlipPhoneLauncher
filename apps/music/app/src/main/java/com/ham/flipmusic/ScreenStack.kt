@@ -22,14 +22,14 @@ class ScreenStack(root: Screen) {
         push(s)
     }
 
-    /** A queue belongs under the Queues list, wherever it was opened from. */
-    fun openQueue(queues: Screen, queue: Screen) {
+    /** Opens [item] under the [list] it belongs to, wherever it was asked for. */
+    fun openInMenu(list: Screen, item: Screen) {
         screens.subList(1, screens.size).clear()
-        // Back to the main menu should land on Queues, not on the list visited before.
+        // Back to the main menu should land on that list, not on the one visited before.
         val main = current
-        main.rows.indexOfFirst { it.label == queues.title }.let { if (it >= 0) main.selected = it }
-        push(queues)
-        push(queue)
+        main.rows.indexOfFirst { it.label == list.title }.let { if (it >= 0) main.selected = it }
+        push(list)
+        push(item)
     }
 
     /** A new search replaces the last one and anything opened from it. */

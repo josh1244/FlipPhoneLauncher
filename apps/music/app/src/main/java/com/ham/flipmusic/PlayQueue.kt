@@ -80,6 +80,14 @@ class PlayQueue(
         return wasCurrent
     }
 
+    /** Removes several at once. Returns true if the current song was one of them. */
+    fun removeAll(positions: Collection<Int>): Boolean {
+        val removesCurrent = index in positions
+        // From the end, so the positions still to go don't shift.
+        positions.sortedDescending().forEach { removeAt(it) }
+        return removesCurrent
+    }
+
     fun holds(paths: List<String>) = (original ?: songs) == paths
 
     fun toJson(): JSONObject = JSONObject()

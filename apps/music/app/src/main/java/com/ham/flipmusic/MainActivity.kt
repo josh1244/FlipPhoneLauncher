@@ -143,9 +143,10 @@ class MainActivity : Activity() {
     }
 
     private fun openQueue() {
-        stack.openQueue(menus.queues(), menus.queueSongs(player.queue ?: return))
-        draw()
+        openInMenu(menus.queues(), menus.queueSongs(player.queue ?: return))
     }
+
+    fun openInMenu(list: Screen, item: Screen) { stack.openInMenu(list, item); draw() }
 
     fun closeOptions() {
         stack.closeOptions()
@@ -155,7 +156,7 @@ class MainActivity : Activity() {
     /** Closes the sort choices and starts the reordered list from the top. */
     fun sorted() { closeOptions(); screen.selected = 0; draw() }
 
-    private fun back() {
+    fun back() {
         if (stack.atTop) moveTaskToBack(true) else { stack.back(); draw() }
     }
 
@@ -163,11 +164,12 @@ class MainActivity : Activity() {
     private fun optionsFor(s: Screen): (() -> List<Row>)? {
         if (s.isOption) return null
         val own = s.rows.getOrNull(s.selected)?.options
-        return when {
+        val build = when {
             s.nowPlaying -> menus::playingOptions
             s.sorting != null -> { -> own?.invoke().orEmpty() + menus.sortRow(s.sorting) }
-            else -> own
+            else -> own ?: return null
         }
+        return { inMenuOrder(build()) }
     }
 
     private fun openOptions() {
@@ -191,8 +193,8 @@ class MainActivity : Activity() {
         val s = screen
         when (code) {
             KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_ENTER -> {
-                // A short press acts on release, so holding can open the options instead.
-                if (repeats == 0) okHeld = true else if (okHeld) { okHeld = false; openOptions() }
+                // A short press acts on release, so holding can do something else.
+                if (repeats == 0) okHeld = true else if (okHeld) { okHeld = false; s.rows.getOrNull(s.selected)?.hold?.invoke() ?: openOptions() }
             }
             KeyEvent.KEYCODE_DPAD_UP, KeyEvent.KEYCODE_DPAD_DOWN -> {
                 val step = if (code == KeyEvent.KEYCODE_DPAD_UP) -1 else 1
@@ -209,10 +211,11 @@ class MainActivity : Activity() {
                 else if (repeats == 0) { if (!right) { if (!stack.atTop) back() } else select(onlyIfOpens = true) }
             }
             KeyEvent.KEYCODE_SOFT_LEFT, KeyEvent.KEYCODE_MENU -> if (repeats == 0) when {
+                s.rightKey != null -> back()
                 s.nowPlaying -> openQueue()
                 !s.isOption -> showPlaying()
             }
-            KeyEvent.KEYCODE_SOFT_RIGHT -> if (repeats == 0) openOptions()
+            KeyEvent.KEYCODE_SOFT_RIGHT -> if (repeats == 0) { s.rightKey?.press?.invoke() ?: openOptions() }
             KeyEvent.KEYCODE_BACK -> if (repeats == 0) back()
             KeyEvent.KEYCODE_POUND -> if (repeats == 0) { if (s.nowPlaying) cycleRepeat() else if (!s.isOption) searchHeld = true }
             KeyEvent.KEYCODE_STAR -> if (repeats == 0) {
@@ -323,7 +326,7 @@ class MainActivity : Activity() {
                 textSize = 16f; isSingleLine = true; marqueeRepeatLimit = -1
                 layoutParams = LinearLayout.LayoutParams(0, -2, 1f)
             }
-            val detail = TextView(this).apply { textSize = 13f; isSingleLine = true; setPadding((8 * d).toInt(), 0, 0, 0) }
+            val detail = TextView(this).apply { textSize = 13f; isSingleLine = true; setPadding((8 * d).toInt(), 0, 0, 0); compoundDrawablePadding = (6 * d).toInt() }
             val box = LinearLayout(this).apply {
                 gravity = Gravity.CENTER_VERTICAL
                 setPadding((8 * d).toInt(), 0, (8 * d).toInt(), 0)
@@ -355,6 +358,7 @@ class MainActivity : Activity() {
                 drawPlaying()
                 soft("Queue", if (player.playing) "Pause" else "Play", "Options")
             }
+            s.rightKey != null -> { drawRows(s); soft("Cancel", "Select", s.rightKey.label) }
             else -> {
                 drawRows(s)
                 soft(if (s.isOption) "" else "Playing", if (s.rows.isEmpty()) "" else "Select", if (optionsFor(s) != null) "Options" else "")
@@ -392,6 +396,14 @@ class MainActivity : Activity() {
             v.label.typeface = if (on) Typeface.DEFAULT_BOLD else Typeface.DEFAULT
             v.detail.text = (row?.detail ?: "") + if (row?.opens == true) "  \u203A" else ""
             v.detail.setTextColor(if (on) ink else getColor(R.color.ink_soft))
+            val box = when (row?.checked) {
+                null -> 0
+                Tick.ON -> R.drawable.ic_checked
+                Tick.OFF -> R.drawable.ic_unchecked
+                Tick.SOME -> R.drawable.ic_partly_checked
+            }
+            v.detail.setCompoundDrawablesRelativeWithIntrinsicBounds(0, 0, box, 0)
+            v.detail.compoundDrawableTintList = v.detail.textColors
             v.box.setBackgroundColor(getColor(if (on) R.color.select else R.color.screen))
         }
     }

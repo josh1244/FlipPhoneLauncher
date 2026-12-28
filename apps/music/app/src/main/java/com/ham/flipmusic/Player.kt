@@ -193,8 +193,8 @@ class Player(private val app: App) {
         repeat = app.store.repeat
     }
 
-    fun removeSong(q: PlayQueue, index: Int) {
-        val removedCurrent = q.removeAt(index)
+    fun removeSongs(q: PlayQueue, positions: Collection<Int>) {
+        val removedCurrent = q.removeAll(positions)
         if (q.songs.isEmpty()) return removeQueue(q)
         if (removedCurrent && q === queue) {
             val resume = playing

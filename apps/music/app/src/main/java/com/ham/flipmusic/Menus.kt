@@ -1,6 +1,9 @@
 package com.ham.flipmusic
 
 
+/** Keeps the same lines at the bottom of every Options menu, whatever else a screen adds. */
+fun inMenuOrder(rows: List<Row>) = rows.sortedBy { Menus.LAST_ROWS.indexOf(it.label) }
+
 /** Builds every list screen. */
 class Menus(private val app: App, private val ui: MainActivity) {
     private val player get() = app.player
@@ -56,14 +59,14 @@ class Menus(private val app: App, private val ui: MainActivity) {
                     Row("View songs", opens = true) { ui.closeOptions(); ui.push(queueSongs(q)) },
                     saveQueueRow(q),
                     detailsRow { groupDetails(q.name, library.findAll(q.songs)) },
-                    Row("Remove queue") { player.removeQueue(q); ui.closeOptions() },
+                    Row("Remove queue", opens = true) { ui.push(confirmRemove(q)) },
                 )
             }) { player.switchTo(q); ui.showPlaying() }
         }
     }
 
     /** Long values scroll when selected. */
-    private fun detailsRow(lines: () -> List<String>) = Row("Details", opens = true) {
+    private fun detailsRow(lines: () -> List<String>) = Row(DETAILS, opens = true) {
         ui.closeOptions()
         val shown = lines()
         ui.push(Screen("Details", isDetails = true) { shown.map { Row(it) {} } })
@@ -78,15 +81,54 @@ class Menus(private val app: App, private val ui: MainActivity) {
         if (q !in player.book.queues) emptyList() else q.songs.mapIndexed { i, path ->
             val t = library.find(path)
             Row((if (i == q.index) "\u25B8 " else "") + (t?.title ?: path.substringAfterLast('/')), options = {
-                listOf(Row("Remove from queue") { player.removeSong(q, i); ui.closeOptions() }) +
-                    (t?.let { songOptions(it) } ?: emptyList())
-            }) {
+                t?.let { songOptions(it) }.orEmpty() + Row("Remove from queue") { player.removeSongs(q, listOf(i)); ui.closeOptions() }
+            }, hold = { ui.push(selectInQueue(q, i)) }) {
                 // Picking the current song resumes it instead of restarting.
                 if (q !== player.queue || i != q.index) { if (q !== player.queue) player.switchTo(q); player.jumpTo(i) } else player.play()
                 ui.showPlaying()
             }
         }
     }.also { it.selected = q.index }
+
+    private fun selectInQueue(q: PlayQueue, start: Int): Screen {
+        val songs = q.songs.toList()
+        val tracks = songs.map { library.find(it) }
+        val names = songs.mapIndexed { i, path -> tracks[i]?.title ?: path.substringAfterLast('/') }
+        return selectSongs(names, start) { picked ->
+            selectionOptions(picked.mapNotNull { tracks[it] }) + Row("Remove from queue", opens = picked.size == songs.size) {
+                if (picked.size == q.songs.size) ui.push(confirmRemove(q))
+                else { player.removeSongs(q, picked); ui.say("Removed ${songCount(picked.size)}"); ui.closeOptions() }
+            }
+        }
+    }
+
+    /** A checklist of [names]. The right soft key opens [options] for the ticked positions. */
+    private fun selectSongs(names: List<String>, start: Int, options: (List<Int>) -> List<Row>): Screen {
+        val selection = SongSelection(names.size, start)
+        val openOptions = {
+            if (selection.positions.isEmpty()) ui.say("Tick a song first")
+            else ui.push(Screen("Options", isOption = true) { options(selection.positions) })
+        }
+        return Screen("Select songs", isOption = true, rightKey = RightKey("Options", openOptions), liveTitle = { "${selection.positions.size} selected" }) {
+            listOf(Row(if (selection.all) "Select none" else "Select all") { selection.toggleAll(); ui.refresh() }) +
+                names.mapIndexed { i, name -> Row(name, checked = if (i in selection) Tick.ON else Tick.OFF) { selection.toggle(i); ui.refresh() } }
+        }.also { it.selected = start + 1 }
+    }
+
+    private fun selectionOptions(tracks: List<Track>) = if (tracks.isEmpty()) emptyList() else listOf(
+        Row("Add to playlist", opens = true) { ui.push(pickPlaylist(tracks)) },
+        Row("Play next") { playNext(tracks) },
+        Row("Add to queue", opens = true) { ui.push(pickQueue(tracks)) },
+    )
+
+    private fun playNext(tracks: List<Track>) {
+        val q = player.queue
+        if (q == null) player.open("song:${tracks[0].path}", tracks[0].title, tracks, 0)
+        else { q.playNext(tracks.map { it.path }); player.edited(); ui.say("Playing next") }
+        ui.closeOptions()
+    }
+
+    private fun songCount(n: Int) = if (n == 1) "1 song" else "$n songs"
 
     private fun playlists() = Screen("Playlists") {
         app.playlists.all.map { p ->
@@ -97,7 +139,7 @@ class Menus(private val app: App, private val ui: MainActivity) {
                     Row("Delete playlist", opens = true) { ui.push(confirmDelete(p)) },
                 )
             }) { ui.push(playlistSongs(p, key)) }
-        } + Row("Recently added", "${library.recent.size}", true) {
+        } + Row("Recently added", "${library.recent.size}", true, { groupOptions(Group("recent", "Recently added", library.recent)) }) {
             ui.push(songs("Recently added", "recent", NO_SONGS) { library.recent })
         } + playLists() + library.systemPlaylists.map { g -> groupRow(g) } +
             Row("New playlist") { ui.askName("") { app.playlists.create(it); savePlaylists() } }
@@ -106,13 +148,20 @@ class Menus(private val app: App, private val ui: MainActivity) {
     private fun playLists(): List<Row> {
         val plays = app.plays
         fun row(name: String, key: String, empty: String, value: (Track) -> String = { "" }, from: () -> List<Track>) =
-            Row(name, "${from().size}", true) { ui.push(songs(name, key, empty, value = value, from = from)) }
+            Row(name, "${from().size}", true, { groupOptions(Group(key, name, from())) }) { ui.push(songs(name, key, empty, value = value, from = from)) }
         return listOf(
             row("Most played", "most_played", NO_PLAYS, { "${plays.count(it.path)}" }) { plays.mostPlayed(library.songs) },
             row("Recently played", "recently_played", NO_PLAYS) { plays.recentlyPlayed(library.songs) },
             row("Not played", "not_played", "You've played every song in the last 30 days.") {
                 plays.notPlayed(library.songs, System.currentTimeMillis())
             },
+        )
+    }
+
+    private fun confirmRemove(q: PlayQueue) = Screen("Remove this queue?", isOption = true) {
+        listOf(
+            Row("Keep it") { ui.closeOptions() },
+            Row("Remove queue") { player.removeQueue(q); ui.closeOptions() },
         )
     }
 
@@ -124,13 +173,11 @@ class Menus(private val app: App, private val ui: MainActivity) {
     }
 
     private fun playlistSongs(p: Playlist, key: String) =
-        songs(p.name, key, "No songs yet. Hold OK on a song to add it.", extra = { t ->
-            listOf(Row("Remove from playlist") { p.songs.remove(t.path); savePlaylists(); ui.closeOptions() })
-        }, sorting = SortedList.PLAYLISTS) { playlistTracks(p) }
+        songs(p.name, key, "No songs yet. Press Options on a song to add it.", sorting = SortedList.PLAYLISTS) { playlistTracks(p) }
 
     private fun playlistTracks(p: Playlist) = sortTracks(library.findAll(p.songs), order(SortedList.PLAYLISTS))
 
-    private fun artists() = Screen("Artists", NO_SONGS, SortedList.ARTISTS) {
+    private fun artists(): Screen = Screen("Artists", NO_SONGS, SortedList.ARTISTS) {
         val order = order(SortedList.ARTISTS)
         sortGroups(library.artists, order).map { g ->
             val count = if (order.by == Sort.COUNT) "${g.tracks.size}" else ""
@@ -138,7 +185,7 @@ class Menus(private val app: App, private val ui: MainActivity) {
         }
     }
 
-    private fun artist(g: Group) = Screen(g.name, sorting = SortedList.ALBUMS) {
+    private fun artist(g: Group): Screen = Screen(g.name, sorting = SortedList.ALBUMS) {
         listOf(Row("All songs", "${g.tracks.size}", true) { ui.push(songs(g.name, g.key) { g.tracks }) }) +
             sortGroups(Library.albumsOf(g.tracks), order(SortedList.ALBUMS)).map { a ->
                 // An artist's part of a shared album is a different set of songs from the whole album.
@@ -146,7 +193,7 @@ class Menus(private val app: App, private val ui: MainActivity) {
             }
     }
 
-    private fun albums() = Screen("Albums", NO_SONGS, SortedList.ALBUMS) {
+    private fun albums(): Screen = Screen("Albums", NO_SONGS, SortedList.ALBUMS) {
         val order = order(SortedList.ALBUMS)
         sortGroups(library.albums, order).map {
             groupRow(it, if (order.by == Sort.NAME) it.name else if (order.by == Sort.ARTIST) it.tracks[0].artist else null)
@@ -190,21 +237,22 @@ class Menus(private val app: App, private val ui: MainActivity) {
         }
     }.also { it.selected = list.choices.indexOf(order(list).by) }
 
-    private fun groupRow(g: Group, jump: String? = null) =
+    private fun groupRow(g: Group, jump: String? = null): Row =
         Row(g.name, "${g.tracks.size}", true, { groupOptions(g) }, jump) { ui.push(songs(g.name, g.key) { g.tracks }) }
 
     private fun songs(
         title: String, key: String, empty: String = NO_SONGS, sorting: SortedList? = null,
-        extra: (Track) -> List<Row> = { emptyList() }, value: (Track) -> String = { "" }, from: () -> List<Track>,
-    ) = Screen(title, empty, sorting) {
-        songRows(key, title, from(), sorting?.let { order(it) }, extra, value)
+        value: (Track) -> String = { "" }, from: () -> List<Track>,
+    ): Screen = Screen(title, empty, sorting) {
+        songRows(key, title, from(), sorting?.let { order(it) }, value)
     }
 
     private fun songRows(
-        key: String, queueName: String, tracks: List<Track>, order: Order?, extra: (Track) -> List<Row> = { emptyList() },
-        value: (Track) -> String = { "" },
+        key: String, queueName: String, tracks: List<Track>, order: Order?, value: (Track) -> String = { "" },
     ) = tracks.mapIndexed { i, t ->
-        Row(t.title, if (order?.by == Sort.DURATION) formatTime(t.durationMs) else value(t), options = { songOptions(t) + extra(t) }, jump = order?.let { jumpName(t, it.by) }) {
+        Row(t.title, if (order?.by == Sort.DURATION) formatTime(t.durationMs) else value(t), options = { songOptions(t) }, hold = {
+            ui.push(selectSongs(tracks.map { it.title }, i) { picked -> selectionOptions(picked.map { tracks[it] }) })
+        }, jump = order?.let { jumpName(t, it.by) }) {
             player.open(key, queueName, tracks, i)
             ui.showPlaying()
         }
@@ -225,21 +273,26 @@ class Menus(private val app: App, private val ui: MainActivity) {
         detailsRow { groupDetails(g.name, g.tracks) },
     )
 
-    private fun songOptions(t: Track) = listOf(
-        Row("Play next") {
-            val q = player.queue
-            if (q == null) player.open("song:${t.path}", t.title, listOf(t), 0)
-            else { q.playNext(listOf(t.path)); player.edited(); ui.say("Playing next") }
-            ui.closeOptions()
-        },
-        Row("Add to queue", opens = true) { ui.push(pickQueue(listOf(t))) },
+    private fun songOptions(t: Track): List<Row> = listOf(
         Row("Add to playlist", opens = true) { ui.push(pickPlaylist(listOf(t))) },
-        favoriteRow(t),
+        Row("Play next") { playNext(listOf(t)) },
+        Row("Add to queue", opens = true) { ui.push(pickQueue(listOf(t))) },
         detailsRow { songDetails(app, t) },
-    )
+    ) + goToRows(t)
 
-    private fun favoriteRow(t: Track) =
-        Row(if (t.path in app.playlists.favorites.songs) "Remove favorite" else "Add to favorites") { toggleFavorite(t); ui.closeOptions() }
+    /** Voice recordings have no artist or album in the menus, so they get neither line. */
+    private fun goToRows(t: Track): List<Row> = listOfNotNull(
+        library.artists.find { t in it.tracks }?.let { g ->
+            Row(TO_ARTIST, opens = true) {
+                ui.openInMenu(artists().also { it.selected = sortGroups(library.artists, order(SortedList.ARTISTS)).indexOf(g) }, artist(g))
+            }
+        },
+        library.albums.find { t in it.tracks }?.let { g ->
+            Row(TO_ALBUM, opens = true) {
+                ui.openInMenu(albums().also { it.selected = sortGroups(library.albums, order(SortedList.ALBUMS)).indexOf(g) }, songs(g.name, g.key) { g.tracks })
+            }
+        },
+    )
 
     fun toggleFavorite(t: Track) {
         val f = app.playlists.favorites.songs
@@ -255,32 +308,36 @@ class Menus(private val app: App, private val ui: MainActivity) {
         }
     }
 
-    private fun pickPlaylist(tracks: List<Track>) = Screen("Add to playlist", isOption = true) {
-        fun addTo(p: Playlist) {
-            p.songs += tracks.map { it.path }.filterNot { it in p.songs }
-            savePlaylists()
-            ui.say("Added to ${p.name}")
+    private fun pickPlaylist(tracks: List<Track>): Screen {
+        val list = PlaylistChecklist(app.playlists, tracks.map { it.path })
+        return Screen("Add to playlist", isOption = true, rightKey = RightKey("Save") {
+            if (list.save()) { savePlaylists(); ui.say("Saved") }
+            ui.closeOptions()
+        }) {
+            list.boxes.map { box ->
+                Row(box.name, checked = box.tick) { box.press(); ui.refresh() }
+            } + Row("New playlist") { ui.askName("") { list.addNew(it) } }
         }
-        app.playlists.all.map { p -> Row(p.name, "${p.songs.size}") { addTo(p); ui.closeOptions() } } +
-            Row("New playlist") { ui.closeOptions(); ui.askName("") { addTo(app.playlists.create(it)) } }
     }
 
     fun playingOptions(): List<Row> {
         val q = player.queue ?: return emptyList()
         val t = player.track
         return listOfNotNull(
-            saveQueueRow(q),
+            t?.let { Row("Add to playlist", opens = true) { ui.push(pickPlaylist(listOf(it))) } },
             Row("Shuffle", if (q.shuffled) "On" else "Off") { player.setShuffle(!q.shuffled) },
             Row("Repeat", player.repeat.label) { ui.cycleRepeat() },
-            t?.let { favoriteRow(it) },
-            t?.let { Row("Add to playlist", opens = true) { ui.push(pickPlaylist(listOf(it))) } },
             t?.let { detailsRow { songDetails(app, it) } },
-        )
+        ) + t?.let { goToRows(it) }.orEmpty()
     }
 
     private fun savePlaylists() { app.store.savePlaylists(app.playlists); ui.refresh() }
 
     companion object {
+        const val TO_ARTIST = "Go to artist"
+        const val TO_ALBUM = "Go to album"
+        const val DETAILS = "Details"
+        val LAST_ROWS = listOf(TO_ARTIST, TO_ALBUM, DETAILS)
         const val NO_SONGS = "No songs found. Copy music to the phone or SD card."
         const val NO_PLAYS = "Nothing yet. A song counts after 30 seconds of listening."
     }

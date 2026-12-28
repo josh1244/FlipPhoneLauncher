@@ -225,13 +225,13 @@ class CoreTest {
     @Test fun backFromAQueueGoesToQueuesWhereverItWasOpened() {
         val s = ScreenStack(Screen("Main")).apply { push(Screen("Albums")); push(Screen("Album")) }
         // Switching between the two must not pile up screens.
-        repeat(3) { s.openPlaying(playing()); s.openQueue(Screen("Queues"), Screen("Queue")) }
+        repeat(3) { s.openPlaying(playing()); s.openInMenu(Screen("Queues"), Screen("Queue")) }
         assertEquals("Queues Main", s.backPath())
     }
 
     @Test fun mainMenuHighlightsQueuesAfterLeavingAQueue() {
         val main = Screen("Main") { listOf("Playing", "Queues", "Albums").map { Row(it) {} } }.apply { rows; selected = 2 }
-        val s = ScreenStack(main).apply { push(Screen("Albums")); openPlaying(playing()); openQueue(Screen("Queues"), Screen("Queue")) }
+        val s = ScreenStack(main).apply { push(Screen("Albums")); openPlaying(playing()); openInMenu(Screen("Queues"), Screen("Queue")) }
         s.backPath()
         assertEquals("Queues", main.rows[main.selected].label)
     }
@@ -327,5 +327,64 @@ class CoreTest {
     @Test fun backupSummaryCountsWhatIsInside() {
         val b = Backup(1, QueueBook(mutableListOf(queue("a"))), Playlists().apply { create("Gym") }, PlayCounts().apply { add("a", 7) }, emptyMap())
         assertEquals("2 playlists, 1 queue, play counts for 1 song, and settings.", b.summary())
+    }
+
+    @Test fun goToAndDetailsStayLastWhenAScreenAddsMoreOptions() {
+        val rows = listOf("Play next", Menus.DETAILS, Menus.TO_ARTIST, Menus.TO_ALBUM, "Remove from queue", "Sort by").map { Row(it) {} }
+        assertEquals(listOf("Play next", "Remove from queue", "Sort by", Menus.TO_ARTIST, Menus.TO_ALBUM, Menus.DETAILS), inMenuOrder(rows).map { it.label })
+    }
+
+    @Test fun goingToAnArtistFromNowPlayingBacksOutThroughArtists() {
+        val main = Screen("Main") { listOf("Queues", "Artists").map { Row(it) {} } }
+        val s = ScreenStack(main).apply { push(Screen("Queues")); openPlaying(playing()); push(Screen("Options", isOption = true)) }
+        s.openInMenu(Screen("Artists"), Screen("Artist"))
+        assertEquals("Artist", s.current.title); assertEquals("Artists Main", s.backPath())
+        assertEquals("Artists", main.rows[main.selected].label)
+    }
+
+    @Test fun playlistChecklistAddsAndRemovesOnlyOnSave() {
+        val p = Playlists().apply { create("Gym").songs += listOf("a", "b"); create("Road").songs += listOf("x") }
+        fun songs(name: String) = p.all.first { it.name == name }.songs
+        val list = PlaylistChecklist(p, listOf("a"))
+        assertEquals(listOf(Tick.OFF, Tick.ON, Tick.OFF), list.boxes.map { it.tick })
+        list.boxes[1].press(); list.boxes[2].press(); list.addNew("New")
+        assertEquals("cancelled, so nothing changed", listOf("Favorites", "Gym", "Road"), p.all.map { it.name })
+        assertEquals(listOf("a", "b"), songs("Gym"))
+        assertTrue(list.save())
+        assertEquals(listOf("b"), songs("Gym")); assertEquals(listOf("x", "a"), songs("Road")); assertEquals(listOf("a"), songs("New"))
+        assertFalse(PlaylistChecklist(p, listOf("a")).save())
+    }
+
+    @Test fun playlistChecklistLeavesAPartlyAddedAlbumAlone() {
+        val p = Playlists().apply { create("Gym").songs += listOf("a", "x") }
+        val list = PlaylistChecklist(p, listOf("a", "b")); val gym = list.boxes[1]
+        assertEquals(Tick.SOME, gym.tick); assertFalse(list.save())
+        gym.press(); gym.press(); assertEquals(Tick.OFF, gym.tick)
+        gym.press(); assertEquals("back to a dash", Tick.SOME, gym.tick); assertFalse(list.save())
+        gym.press(); list.save(); assertEquals(listOf("a", "x", "b"), p.all[1].songs)
+        PlaylistChecklist(p, listOf("a", "b")).apply { boxes[1].press(); save() }
+        assertEquals(listOf("x"), p.all[1].songs)
+    }
+
+    @Test fun selectionKeepsListOrderAndTogglesAll() {
+        val s = SongSelection(4, 2)
+        s.toggle(3); s.toggle(0); assertEquals(listOf(0, 2, 3), s.positions)
+        s.toggle(2); assertFalse(2 in s)
+        s.toggleAll(); assertTrue(s.all); s.toggleAll(); assertEquals(emptyList<Int>(), s.positions)
+    }
+
+    @Test fun removingSeveralSongsKeepsTheRightOnePlaying() {
+        fun q() = queue("a", "b", "c", "d", "e").apply { jumpTo(2) }
+        q().run { assertFalse(removeAll(listOf(0, 4))); assertEquals("c", current); assertEquals(listOf("b", "c", "d"), songs) }
+        q().run { assertTrue(removeAll(listOf(1, 2))); assertEquals("d", current) }
+        q().run { assertTrue(removeAll(listOf(0, 2, 3, 4))); assertEquals("b", current) }
+        q().run { assertTrue(removeAll((0..4).toList())); assertNull(current) }
+    }
+
+    @Test fun copiesOfAlertSoundsAreNotMusic() {
+        val alerts = listOf(AlertSound("Ahead_default", 21039), AlertSound("Joyous", 5982))
+        assertTrue(isAlertCopy("Ahead_default (Alarm)", 21039, alerts)); assertTrue(isAlertCopy("joyous", 5982, alerts))
+        assertFalse("a real song with the same name", isAlertCopy("Joyous", 201000, alerts))
+        assertFalse(isAlertCopy("Fishing", 5982, alerts))
     }
 }
