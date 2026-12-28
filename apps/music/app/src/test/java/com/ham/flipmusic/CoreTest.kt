@@ -258,4 +258,62 @@ class CoreTest {
         assertEquals(5, movedMusicVolume(3, 4, 5)); assertEquals(0, movedMusicVolume(3, 1, 0))
         assertEquals(null, movedMusicVolume(3, 5, 5)); assertEquals(null, movedMusicVolume(2, 4, 5)); assertEquals(null, movedMusicVolume(3, 4, -1))
     }
+
+    @Test fun playCountsOnceAfterRealListening() {
+        val timer = ListenTimer().apply { start(0) }
+        assertFalse(timer.justCounted(29_999, 200_000))
+        // An hour paused adds nothing.
+        timer.stop(29_999); assertFalse(timer.justCounted(3_600_000, 200_000))
+        timer.start(3_600_000)
+        assertTrue(timer.justCounted(3_600_001, 200_000)); assertFalse(timer.justCounted(3_700_000, 200_000))
+        timer.reset(); assertFalse(timer.justCounted(3_800_000, 200_000))
+        timer.start(0); assertFalse(timer.justCounted(4_999, 10_000)); assertTrue(timer.justCounted(5_000, 10_000))
+    }
+
+    @Test fun playListsOrderAndRoundTrip() {
+        val day = 86_400_000L
+        val now = 100 * day
+        val songs = listOf(track(1, "a"), track(2, "b"), track(3, "c"), track(4, "d"))
+        val saved = PlayCounts().apply {
+            repeat(2) { add(songs[0].path, now - 40 * day) }
+            repeat(2) { add(songs[1].path, now - 5 * day) }
+            add(songs[2].path, now - day)
+        }
+        val plays = PlayCounts(saved.toJson())
+        fun List<Track>.titles() = joinToString("") { it.title }
+        assertEquals("bac", plays.mostPlayed(songs).titles()); assertEquals(2, plays.count(songs[0].path))
+        assertEquals("cba", plays.recentlyPlayed(songs).titles())
+        assertEquals("da", plays.notPlayed(songs, now).titles())
+    }
+
+    @Test fun backupRoundTrip() {
+        val q = queue("a", "b", "c", index = 1).apply { setShuffle(true, Random(4)); move(1); positionMs = 1234 }
+        val lists = Playlists().apply { favorites.songs += "a"; create("Gym").songs += "b" }
+        val settings = mapOf("repeat" to 2, "outer_screen" to true, "sort_SONGS" to "TITLE")
+        val back = Backup.fromJson(Backup(99, QueueBook(mutableListOf(q)), lists, PlayCounts().apply { add("a", 7) }, settings).toJson())
+        val restored = back.queues.current!!
+        assertEquals(q.songs, restored.songs); assertEquals(q.current, restored.current); assertEquals(1234, restored.positionMs)
+        restored.setShuffle(false); assertEquals(listOf("a", "b", "c"), restored.songs)
+        assertEquals(listOf("Favorites", "Gym"), back.playlists.all.map { it.name }); assertEquals(listOf("a"), back.playlists.favorites.songs)
+        assertEquals(1, back.plays.count("a")); assertEquals(7L, back.plays.of("a")!!.lastAt)
+        assertEquals(settings, back.settings); assertEquals(99L, back.madeAt)
+    }
+
+    @Test fun badBackupsAreRefused() {
+        val good = Backup(1, QueueBook(mutableListOf(queue("a"))), Playlists(), PlayCounts(), emptyMap()).toJson()
+        for (bad in listOf("", "{}", good.dropLast(20), good.replace("\"flip_music_backup\":1", "\"flip_music_backup\":2")))
+            assertThrows(Exception::class.java) { Backup.fromJson(bad) }
+    }
+
+    @Test fun backupNamesSortByDateAndReadBack() {
+        val early = backupName(1_798_000_000_000); val late = backupName(1_798_000_061_000)
+        assertTrue(early < late); assertFalse(':' in early)
+        assertEquals(1_798_000_000_000, backupTime(early)); assertNull(backupTime("old stuff"))
+    }
+
+    @Test fun playlistFilePointsAtSongsOnTheCard() {
+        val onCard = track(1, "Hit", artist = "Band", folder = "/storage/AB/Music")
+        val text = playlistFile(listOf(onCard.path, "/storage/emulated/0/gone.mp3"), "/storage/AB") { if (it == onCard.path) onCard else null }
+        assertEquals("#EXTM3U\n#EXTINF:1,Band - Hit\n../../../Music/Hit.mp3\n/storage/emulated/0/gone.mp3\n", text)
+    }
 }

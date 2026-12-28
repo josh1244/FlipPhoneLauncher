@@ -9,6 +9,8 @@ import java.util.Date
 fun formatSize(bytes: Long) = if (bytes >= 1_000_000_000) "%.1f GB".format(bytes / 1e9) else "%.1f MB".format(bytes / 1e6)
 
 fun songDetails(context: Context, t: Track): List<String> {
+    val plays = context.app.plays.of(t.path)
+    fun day(ms: Long) = DateFormat.getMediumDateFormat(context).format(Date(ms))
     val r = MediaMetadataRetriever()
     fun tag(key: Int) = try { r.extractMetadata(key)?.trim()?.ifEmpty { null } } catch (e: Exception) { null }
     try { r.setDataSource(context, t.uri) } catch (e: Exception) { /* Fields it can't read are left out. */ }
@@ -28,7 +30,9 @@ fun songDetails(context: Context, t: Track): List<String> {
         "Length: ${formatTime(t.durationMs)}",
         "Format: ${t.path.substringAfterLast('.').uppercase()}" + (bitrate?.let { ", ${it / 1000} kbps" } ?: ""),
         "Size: ${formatSize(File(t.path).length())}",
-        "Added: ${DateFormat.getMediumDateFormat(context).format(Date(t.added * 1000))}",
+        "Added: ${day(t.added * 1000)}",
+        "Plays: ${plays?.count ?: 0}",
+        plays?.let { "Last played: ${day(it.lastAt)}" },
         "Folder: ${t.folder}",
     )
 }

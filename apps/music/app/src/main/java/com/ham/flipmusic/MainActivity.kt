@@ -29,6 +29,8 @@ import android.widget.TextView
 import android.widget.Toast
 import java.util.Date
 
+private const val CARD_ACCESS = 2
+
 /** Draws the current screen and routes every key. The phone has no touchscreen, so nothing takes focus. */
 class MainActivity : Activity() {
     /** What the text box is asking for; [action] labels its left soft key. */
@@ -123,6 +125,21 @@ class MainActivity : Activity() {
         asking = false
         if (results.firstOrNull() == PackageManager.PERMISSION_GRANTED) { app.load(); app.findMissedSongs() }
         refresh()
+    }
+
+    fun backUp() {
+        val card = app.backupCard
+        if (card.root == null) return say("No SD card found")
+        if (!card.canWrite) return card.accessRequest()?.let { startActivityForResult(it, CARD_ACCESS) } ?: say("Can't write to this SD card")
+        app.backUp { saved -> say(if (saved) "Backup saved" else "Backup failed"); refresh() }
+    }
+
+    override fun onActivityResult(code: Int, result: Int, data: Intent?) {
+        super.onActivityResult(code, result, data)
+        if (code != CARD_ACCESS) return
+        val tree = data?.data?.takeIf { result == RESULT_OK } ?: return say("Backup needs access to the card")
+        app.backupCard.allowed(tree)
+        backUp()
     }
 
     // Navigation

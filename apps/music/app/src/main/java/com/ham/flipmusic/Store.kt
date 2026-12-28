@@ -7,11 +7,12 @@ import org.json.JSONArray
 import java.io.File
 import java.util.concurrent.Executors
 
-/** Saves queues and playlists as JSON; the often-changing play positions go in preferences. */
+/** Saves queues, playlists and play counts as JSON; the often-changing play positions go in preferences. */
 class Store(context: Context) {
     private val prefs = context.getSharedPreferences("state", Context.MODE_PRIVATE)
     private val queueFile = AtomicFile(File(context.filesDir, "queues.json"))
     private val playlistFile = AtomicFile(File(context.filesDir, "playlists.json"))
+    private val playsFile = AtomicFile(File(context.filesDir, "plays.json"))
     private val disk = Executors.newSingleThreadExecutor()
 
     var repeat: Repeat
@@ -50,11 +51,31 @@ class Store(context: Context) {
 
     fun loadPlaylists() = read(playlistFile) { Playlists(it) } ?: Playlists()
 
+    private fun isPlace(key: String) = key.startsWith("index_") || key.startsWith("pos_")
+
+    /** Every preference except queue positions, which a backup keeps with their queue. */
+    fun settings(): Map<String, Any> = prefs.all.filterKeys { !isPlace(it) }.mapNotNull { (k, v) -> v?.let { k to it } }.toMap()
+
+    fun restoreSettings(settings: Map<String, Any>) {
+        val edit = prefs.edit()
+        prefs.all.keys.filterNot { isPlace(it) }.forEach { edit.remove(it) }
+        settings.forEach { (key, value) ->
+            when (value) {
+                is Int -> edit.putInt(key, value)
+                is Boolean -> edit.putBoolean(key, value)
+                is String -> edit.putString(key, value)
+            }
+        }
+        edit.apply()
+    }
+
+    fun loadPlays() = read(playsFile) { PlayCounts(it) } ?: PlayCounts()
+
     fun saveQueues(book: QueueBook) {
         val text = JSONArray(book.queues.map { it.toJson() }).toString()
         val live = book.queues.map { it.id.toString() }.toSet()
         val edit = prefs.edit()
-        prefs.all.keys.filter { (it.startsWith("index_") || it.startsWith("pos_")) && it.substringAfter('_') !in live }
+        prefs.all.keys.filter { isPlace(it) && it.substringAfter('_') !in live }
             .forEach { edit.remove(it) }
         book.queues.forEach { edit.putInt("index_${it.id}", it.index).putInt("pos_${it.id}", it.positionMs) }
         edit.apply()
@@ -65,6 +86,8 @@ class Store(context: Context) {
         prefs.edit().putInt("index_${q.id}", q.index).putInt("pos_${q.id}", q.positionMs).apply()
 
     fun savePlaylists(p: Playlists) = write(playlistFile, p.toJson())
+
+    fun savePlays(p: PlayCounts) = write(playsFile, p.toJson())
 
     private fun <T> read(file: AtomicFile, parse: (String) -> T): T? = try {
         if (file.baseFile.exists()) parse(String(file.readFully())) else null

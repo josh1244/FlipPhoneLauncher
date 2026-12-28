@@ -1,5 +1,9 @@
 package com.ham.flipmusic
 
+import android.text.format.DateFormat
+import android.util.Log
+import java.io.File
+
 /** Builds every list screen. */
 class Menus(private val app: App, private val ui: MainActivity) {
     private val player get() = app.player
@@ -44,7 +48,33 @@ class Menus(private val app: App, private val ui: MainActivity) {
                     store.outerScreen = !store.outerScreen; app.outerScreen.update(); ui.refresh()
                 }
             },
+            Row("Back up to SD card", "") { ui.backUp() },
+            app.backupCard.backups.size.takeIf { it > 0 }?.let { Row("Restore backup", "$it", true) { ui.push(backups()) } },
         )
+    }
+
+    private fun backups() = Screen("Restore backup") {
+        app.backupCard.backups.map { file ->
+            val name = file.parentFile!!.name
+            Row(backupTime(name)?.let { backupDate(it) } ?: name, opens = true) { confirmRestore(file) }
+        }
+    }
+
+    private fun backupDate(ms: Long) = DateFormat.format("MMM d yyyy, h:mm a", ms).toString()
+
+    private fun confirmRestore(file: File) {
+        val backup = try { Backup.fromJson(file.readText()) } catch (e: Exception) {
+            Log.e("FlipMusic", "Couldn't read ${file.path}", e)
+            return ui.say("Can't read this backup")
+        }
+        ui.push(Screen("Replace everything?", isOption = true) {
+            listOf(
+                Row("Keep what I have") { ui.closeOptions() },
+                Row("Use this backup") {
+                    app.restore(backup); ui.closeOptions(); ui.refresh(); ui.say("Backup restored")
+                },
+            )
+        })
     }
 
     fun queues() = Screen("Queues", "Play something and its queue shows up here") {
@@ -97,8 +127,21 @@ class Menus(private val app: App, private val ui: MainActivity) {
             }) { ui.push(playlistSongs(p, key)) }
         } + Row("Recently added", "${library.recent.size}", true) {
             ui.push(songs("Recently added", "recent", NO_SONGS) { library.recent })
-        } + library.systemPlaylists.map { g -> groupRow(g) } +
+        } + playLists() + library.systemPlaylists.map { g -> groupRow(g) } +
             Row("New playlist") { ui.askName("") { app.playlists.create(it); savePlaylists() } }
+    }
+
+    private fun playLists(): List<Row> {
+        val plays = app.plays
+        fun row(name: String, key: String, empty: String, value: (Track) -> String = { "" }, from: () -> List<Track>) =
+            Row(name, "${from().size}", true) { ui.push(songs(name, key, empty, value = value, from = from)) }
+        return listOf(
+            row("Most played", "most_played", NO_PLAYS, { "${plays.count(it.path)}" }) { plays.mostPlayed(library.songs) },
+            row("Recently played", "recently_played", NO_PLAYS) { plays.recentlyPlayed(library.songs) },
+            row("Not played", "not_played", "You've played every song in the last 30 days.") {
+                plays.notPlayed(library.songs, System.currentTimeMillis())
+            },
+        )
     }
 
     private fun confirmDelete(p: Playlist) = Screen("Delete ${p.name}?", isOption = true) {
@@ -180,15 +223,16 @@ class Menus(private val app: App, private val ui: MainActivity) {
 
     private fun songs(
         title: String, key: String, empty: String = NO_SONGS, sorting: SortedList? = null,
-        extra: (Track) -> List<Row> = { emptyList() }, from: () -> List<Track>,
+        extra: (Track) -> List<Row> = { emptyList() }, value: (Track) -> String = { "" }, from: () -> List<Track>,
     ) = Screen(title, empty, sorting) {
-        songRows(key, title, from(), sorting?.let { order(it) }, extra)
+        songRows(key, title, from(), sorting?.let { order(it) }, extra, value)
     }
 
     private fun songRows(
         key: String, queueName: String, tracks: List<Track>, order: Order?, extra: (Track) -> List<Row> = { emptyList() },
+        value: (Track) -> String = { "" },
     ) = tracks.mapIndexed { i, t ->
-        Row(t.title, if (order?.by == Sort.DURATION) formatTime(t.durationMs) else "", options = { songOptions(t) + extra(t) }, jump = order?.let { jumpName(t, it.by) }) {
+        Row(t.title, if (order?.by == Sort.DURATION) formatTime(t.durationMs) else value(t), options = { songOptions(t) + extra(t) }, jump = order?.let { jumpName(t, it.by) }) {
             player.open(key, queueName, tracks, i)
             ui.showPlaying()
         }
@@ -264,5 +308,8 @@ class Menus(private val app: App, private val ui: MainActivity) {
 
     private fun savePlaylists() { app.store.savePlaylists(app.playlists); ui.refresh() }
 
-    companion object { const val NO_SONGS = "No songs found. Copy music to the phone or SD card." }
+    companion object {
+        const val NO_SONGS = "No songs found. Copy music to the phone or SD card."
+        const val NO_PLAYS = "Nothing yet. A song counts after 30 seconds of listening."
+    }
 }

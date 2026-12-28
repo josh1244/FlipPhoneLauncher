@@ -23,8 +23,10 @@ private const val IS_PLAYING = "com.ham.flipmusic.IS_PLAYING"
 class App : Application() {
     lateinit var store: Store
     lateinit var playlists: Playlists
+    lateinit var plays: PlayCounts
     lateinit var player: Player
     lateinit var outerScreen: OuterScreen
+    val backupCard by lazy { BackupCard(this) }
     var library = Library()
         private set
     var libraryReady = false
@@ -49,6 +51,7 @@ class App : Application() {
         super.onCreate()
         store = Store(this)
         playlists = store.loadPlaylists()
+        plays = store.loadPlays()
         player = Player(this)
         outerScreen = OuterScreen(this)
         player.onOuterScreen = outerScreen::update
@@ -79,6 +82,35 @@ class App : Application() {
                 onLibraryChanged?.invoke()
             }
         }
+    }
+
+    /** Calls [done] on the main thread with whether it worked. */
+    fun backUp(done: (Boolean) -> Unit) {
+        player.savePosition()
+        val now = System.currentTimeMillis()
+        val data = Backup(now, player.book, playlists, plays, store.settings()).toJson()
+        val card = backupCard.root ?: return done(false)
+        val found = library
+        fun files(lists: List<Pair<String, List<String>>>) = lists.filter { it.second.isNotEmpty() }
+            .map { (name, songs) -> "$name.m3u8" to playlistFile(songs, card, found::find) }
+        val lists = mapOf(
+            "Playlists" to files(playlists.all.map { it.name to it.songs.toList() }),
+            "Queues" to files(player.book.queues.map { it.name to it.songs.toList() }),
+        )
+        background.execute {
+            val saved = try { backupCard.write(backupName(now), data, lists); true } catch (e: Exception) { Log.e("FlipMusic", "Backup failed", e); false }
+            main.post { done(saved) }
+        }
+    }
+
+    fun restore(b: Backup) {
+        store.restoreSettings(b.settings)
+        player.replaceQueues(b.queues)
+        playlists = b.playlists
+        plays = b.plays
+        store.savePlaylists(playlists)
+        store.savePlays(plays)
+        outerScreen.update()
     }
 
     /** Looks for songs Android hasn't indexed, on its own thread so nothing waits for it. */

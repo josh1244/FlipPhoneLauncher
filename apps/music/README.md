@@ -28,8 +28,15 @@ from the fourth on jumps ahead 10 seconds.
 - **Queues.** Playing from an album, artist, folder or playlist opens it as its own queue, up
   to 20; after that the least recently used one is dropped. Playing the same list again
   reuses its queue. Once a queue is edited it is left alone, and the list gets a new one.
-- **Playlists.** Favorites, your own, Recently added, and any `.m3u` playlists Android has
+- **Playlists.** Favorites, your own, Recently added, the three play lists below, and any `.m3u` playlists Android has
   picked up (read-only). A queue can be saved as a playlist.
+- **Plays.** A song counts once you've heard 30 seconds of it, or half if it's shorter; skipping
+  ahead and pausing don't count. Most played, Recently played and Not played (in 30 days) use
+  this, and Details shows it. Plays go by file path, so moving a song resets its count.
+- **Backup** (in Settings) saves queues, playlists, play counts and settings to a new dated folder
+  in `Backups` on the SD card, and never overwrites or deletes an old one. Playlists and
+  queues are also saved there as `.m3u8` files. The songs aren't copied. Android asks once for
+  access. Restore replaces everything, and finds songs by their file path.
 - **Folders** open level by level, subfolders first. Playing a song queues that folder's own
   songs; hold OK on a folder and choose Play to include its subfolders.
 - **Sorting.** Songs, Albums, Artists, Folders and your playlists each remember their own order.
@@ -69,6 +76,8 @@ place and keep your queues and playlists.
 - `PlayQueue.kt`: queues, shuffle and the 20-queue limit. `Player.kt`: playback, audio focus,
   headset clicks. `PlayerService.kt`: keeps it alive, and the notification.
 - `Library.kt` reads Android's index; `Finder.kt` adds what it missed. `Store.kt` saves state.
+- `PlayCounts.kt` decides what counts as a play and builds the lists from it.
+- `Backup.kt` is the backup file's contents; `BackupCard.kt` writes it to the SD card.
 - `Folder.kt` builds the folder tree and `Sort.kt` holds the sort orders.
 - `OuterScreen.kt` draws the outer screen, with `Blur.kt` for its background.
 - `ScreenStack.kt` decides where Back goes. `Search.kt` matches what you type.

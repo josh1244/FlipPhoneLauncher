@@ -17,6 +17,7 @@ import android.media.session.PlaybackState
 import android.os.Handler
 import android.os.Looper
 import android.os.PowerManager
+import android.os.SystemClock
 import android.util.Log
 import android.view.KeyEvent
 import android.widget.Toast
@@ -47,7 +48,8 @@ const val VOLUME_CHANGED = "android.media.VOLUME_CHANGED_ACTION"
 
 /** Plays the current queue. Main thread only. */
 class Player(private val app: App) {
-    val book = app.store.loadQueues()
+    var book = app.store.loadQueues()
+        private set
     val queue get() = book.current
     val track get() = app.library.find(queue?.current)
     var playing = false
@@ -65,6 +67,8 @@ class Player(private val app: App) {
     private val audio = app.getSystemService(Context.AUDIO_SERVICE) as AudioManager
     private var media: MediaPlayer? = null
     private var prepared = false
+    private var loaded: Track? = null
+    private val listened = ListenTimer()
     private var hasFocus = false
     private var resumeOnFocus = false
     private var resumeOnVolume = false
@@ -109,7 +113,7 @@ class Player(private val app: App) {
     val session = MediaSession(app, "FlipMusic")
 
     private val saveTick = object : Runnable {
-        override fun run() { savePosition(); onOuterScreen?.invoke(); main.postDelayed(this, 10_000) }
+        override fun run() { savePosition(); countPlay(); onOuterScreen?.invoke(); main.postDelayed(this, 10_000) }
     }
     private val finishClicks = Runnable {
         val action = headsetAction(clicks)
@@ -180,6 +184,15 @@ class Player(private val app: App) {
         changed()
     }
 
+    fun replaceQueues(restored: QueueBook) {
+        pause()
+        unload()
+        book = restored
+        app.store.saveQueues(book)
+        if (queue == null) app.stopService(Intent(app, PlayerService::class.java))
+        repeat = app.store.repeat
+    }
+
     fun removeSong(q: PlayQueue, index: Int) {
         val removedCurrent = q.removeAt(index)
         if (q.songs.isEmpty()) return removeQueue(q)
@@ -211,7 +224,7 @@ class Player(private val app: App) {
         app.startForegroundService(Intent(app, PlayerService::class.java))
         main.removeCallbacks(saveTick)
         main.postDelayed(saveTick, 10_000)
-        if (prepared) media!!.start() else if (media == null) app.whenReady { load() }
+        if (prepared) startMedia() else if (media == null) app.whenReady { load() }
         changed()
     }
 
@@ -221,6 +234,8 @@ class Player(private val app: App) {
         if (!playing) return
         playing = false
         if (prepared) media!!.pause()
+        countPlay()
+        listened.stop(SystemClock.elapsedRealtime())
         main.removeCallbacks(saveTick)
         savePosition()
         changed()
@@ -290,6 +305,7 @@ class Player(private val app: App) {
         val t = track ?: return failed("Can't find this song")
         val mp = MediaPlayer()
         media = mp
+        loaded = t
         mp.setAudioAttributes(attributes)
         mp.setWakeMode(app, PowerManager.PARTIAL_WAKE_LOCK)
         mp.setOnPreparedListener {
@@ -298,7 +314,7 @@ class Player(private val app: App) {
             failures = 0
             val at = queue?.positionMs ?: 0
             if (at > 0) mp.seekTo(at)
-            if (playing) mp.start()
+            if (playing) startMedia()
             changed()
         }
         mp.setOnCompletionListener { if (media === mp && prepared) finished() }
@@ -318,7 +334,14 @@ class Player(private val app: App) {
 
     private fun finished() {
         val q = queue ?: return
-        if (repeat == Repeat.ONE) { q.positionMs = 0; media!!.seekTo(0); media!!.start(); return changed() }
+        if (repeat == Repeat.ONE) {
+            countPlay()
+            listened.reset()
+            q.positionMs = 0
+            media!!.seekTo(0)
+            startMedia()
+            return changed()
+        }
         val more = q.move(1)
         if (!more && repeat == Repeat.OFF) pauseAtStart() else reload()
     }
@@ -340,7 +363,23 @@ class Player(private val app: App) {
         changed()
     }
 
+    private fun startMedia() {
+        media!!.start()
+        listened.start(SystemClock.elapsedRealtime())
+    }
+
+    /** Uses the loaded song, because the queue may already have moved on. */
+    private fun countPlay() {
+        val t = loaded ?: return
+        if (!listened.justCounted(SystemClock.elapsedRealtime(), t.durationMs)) return
+        app.plays.add(t.path, System.currentTimeMillis())
+        app.store.savePlays(app.plays)
+    }
+
     private fun unload() {
+        countPlay()
+        listened.reset()
+        loaded = null
         prepared = false
         media?.release()
         media = null
