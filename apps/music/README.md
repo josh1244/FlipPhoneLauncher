@@ -97,7 +97,8 @@ Browse folders within folders. Press `*` to sort, and each kind of list remember
 [Flip Backup](../backup/) saves your queues, playlists, play counts and settings to the SD card,
 along with contacts and the launcher's layout. Songs aren't included.
 
-Playlists and queues are also saved as `.m3u8` files that other players can open.
+Playlists and queues are also saved as `.m3u8` files. Copy one into your `Music` folder to open it in
+another player.
 
 </td>
 </tr>

@@ -10,7 +10,7 @@ Each backup is a new dated folder. Nothing is ever overwritten.
 ```
 Backups/2026-12-28 14-31-30/
   contacts.vcf            opens on almost any phone, and in Google or Proton Contacts
-  Playlists/*.m3u8        opens in most music players
+  Playlists/*.m3u8        copy into the Music folder to open in most players
   Queues/*.m3u8
   play-counts.csv         opens in any spreadsheet; there once a song has been played
   Flip apps/              for our own apps only

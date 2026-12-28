@@ -41,13 +41,19 @@ class Backup(val madeAt: Long, val queues: QueueBook, val playlists: Playlists, 
     }
 }
 
-/** Playlist files sit three folders deep on the card, so songs on it are listed relative to that and play on a computer too. */
+/** Songs on the card are listed from its Music folder, so the file works on any device once it is put in there. */
 fun playlistFile(songs: List<String>, card: String?, find: (String) -> Track?) = buildString {
     append("#EXTM3U\n")
     for (path in songs) {
         find(path)?.let { append("#EXTINF:${it.durationMs / 1000},${it.artist} - ${it.title}\n") }
-        append(if (card != null && path.startsWith("$card/")) "../../../" + path.removePrefix("$card/") else path).append('\n')
+        append(songPath(path, card)).append('\n')
     }
+}
+
+private fun songPath(path: String, card: String?) = when {
+    card == null || !path.startsWith("$card/") -> path
+    path.startsWith("$card/Music/") -> path.removePrefix("$card/Music/")
+    else -> "../" + path.removePrefix("$card/")
 }
 
 /** A path the card can hold and that isn't [taken]. Two queues can share a name, and names can have any character. */

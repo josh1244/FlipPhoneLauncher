@@ -305,10 +305,10 @@ class CoreTest {
             assertThrows(Exception::class.java) { Backup.fromJson(bad) }
     }
 
-    @Test fun playlistFilePointsAtSongsOnTheCard() {
-        val onCard = track(1, "Hit", artist = "Band", folder = "/storage/AB/Music")
-        val text = playlistFile(listOf(onCard.path, "/storage/emulated/0/gone.mp3"), "/storage/AB") { if (it == onCard.path) onCard else null }
-        assertEquals("#EXTM3U\n#EXTINF:1,Band - Hit\n../../../Music/Hit.mp3\n/storage/emulated/0/gone.mp3\n", text)
+    @Test fun playlistFileListsSongsFromTheMusicFolder() {
+        val onCard = track(1, "Hit", artist = "Band", folder = "/storage/AB/Music/Band")
+        val text = playlistFile(listOf(onCard.path, "/storage/AB/Sounds/a.mp3", "/storage/emulated/0/gone.mp3"), "/storage/AB") { if (it == onCard.path) onCard else null }
+        assertEquals("#EXTM3U\n#EXTINF:1,Band - Hit\nBand/Hit.mp3\n../Sounds/a.mp3\n/storage/emulated/0/gone.mp3\n", text)
     }
 
     @Test fun backupPathsAreSafeAndNeverRepeat() {
