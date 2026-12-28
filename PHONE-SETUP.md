@@ -25,6 +25,19 @@ DEV=868ed282        # serial from `adb devices`
 If adb shows nothing and only MTP is on USB (`lsusb` shows one interface, iInterface "MTP"),
 USB debugging is off or was turned off. See the **adb lockdown** gotcha below.
 
+## Quick setup
+
+This installs TT9, Flip Music, Basic Weather and the launcher, then sets the defaults and permissions
+they need. It skips whatever is already right, so it's safe to run again. `--check` only reports.
+
+```bash
+./setup-phone.sh --check $DEV
+./setup-phone.sh $DEV
+```
+
+Build Flip Music and Basic Weather first. The sections below are the same steps by hand, plus the
+optional apps, disables and sounds, which the script leaves alone.
+
 ## 1. Install the apps
 
 All the Basic* apps and the basic launcher are re-signed with `apps/basic-messaging/bmkey.jks`

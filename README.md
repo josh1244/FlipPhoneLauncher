@@ -29,6 +29,11 @@ Note: Basic Weather **premium** (Hourly, Radar) is not patched and is not signat
 Sunbeam validates it server-side by IMEI + phone number, so the re-signed build keeps premium
 as long as the phone is online with a location set. See `PORTING-LOG.md`.
 
+## Setting up a phone
+
+`./setup-phone.sh SERIAL` takes a stock 4051S to the current setup. See
+[PHONE-SETUP.md](PHONE-SETUP.md) for the details and the optional extras.
+
 ## CI
 
 `.github/workflows/build.yml` builds everything on push/PR: the launcher (Gradle) and the
