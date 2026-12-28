@@ -25,6 +25,9 @@ class ScreenStack(root: Screen) {
     /** A queue belongs under the Queues list, wherever it was opened from. */
     fun openQueue(queues: Screen, queue: Screen) {
         screens.subList(1, screens.size).clear()
+        // Back to the main menu should land on Queues, not on the list visited before.
+        val main = current
+        main.rows.indexOfFirst { it.label == queues.title }.let { if (it >= 0) main.selected = it }
         push(queues)
         push(queue)
     }

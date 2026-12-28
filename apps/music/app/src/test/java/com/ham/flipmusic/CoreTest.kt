@@ -229,6 +229,13 @@ class CoreTest {
         assertEquals("Queues Main", s.backPath())
     }
 
+    @Test fun mainMenuHighlightsQueuesAfterLeavingAQueue() {
+        val main = Screen("Main") { listOf("Playing", "Queues", "Albums").map { Row(it) {} } }.apply { rows; selected = 2 }
+        val s = ScreenStack(main).apply { push(Screen("Albums")); openPlaying(playing()); openQueue(Screen("Queues"), Screen("Queue")) }
+        s.backPath()
+        assertEquals("Queues", main.rows[main.selected].label)
+    }
+
     @Test fun backClosesSearchAndOptions() {
         val s = ScreenStack(Screen("Main")).apply { push(Screen("Songs")); openResults(Screen("One", query = "one")); push(Screen("Artist")) }
         s.openResults(Screen("Two", query = "two")); assertEquals("Songs Main", s.backPath())
