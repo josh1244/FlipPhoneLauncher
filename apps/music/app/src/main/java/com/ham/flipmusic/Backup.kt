@@ -16,6 +16,11 @@ class Backup(val madeAt: Long, val queues: QueueBook, val playlists: Playlists, 
         .put("playlists", JSONArray(playlists.toJson())).put("plays", JSONObject(plays.toJson())).put("settings", JSONObject(settings))
         .toString()
 
+    fun summary(): String {
+        fun count(n: Int, one: String) = if (n == 1) "1 $one" else "$n ${one}s"
+        return "${count(playlists.all.size, "playlist")}, ${count(queues.queues.size, "queue")}, play counts for ${count(plays.paths.size, "song")}, and settings."
+    }
+
     companion object {
         /** Throws unless the whole file is readable, so a bad one never replaces anything. */
         fun fromJson(text: String): Backup {
@@ -36,18 +41,31 @@ class Backup(val madeAt: Long, val queues: QueueBook, val playlists: Playlists, 
     }
 }
 
-private fun folderDate() = SimpleDateFormat("yyyy-MM-dd HH-mm-ss", Locale.US)
-
-/** Sorts by date and is safe on any card, which can't have colons in names. */
-fun backupName(ms: Long): String = folderDate().format(Date(ms))
-
-fun backupTime(name: String): Long? = try { folderDate().parse(name)?.time } catch (e: java.text.ParseException) { null }
-
 /** Playlist files sit three folders deep on the card, so songs on it are listed relative to that and play on a computer too. */
-fun playlistFile(songs: List<String>, card: String, find: (String) -> Track?) = buildString {
+fun playlistFile(songs: List<String>, card: String?, find: (String) -> Track?) = buildString {
     append("#EXTM3U\n")
     for (path in songs) {
         find(path)?.let { append("#EXTINF:${it.durationMs / 1000},${it.artist} - ${it.title}\n") }
-        append(if (path.startsWith("$card/")) "../../../" + path.removePrefix("$card/") else path).append('\n')
+        append(if (card != null && path.startsWith("$card/")) "../../../" + path.removePrefix("$card/") else path).append('\n')
+    }
+}
+
+/** A path the card can hold and that isn't [taken]. Two queues can share a name, and names can have any character. */
+fun freePath(folder: String, name: String, taken: Set<String>): String {
+    val safe = name.replace(Regex("""[\\/:*?"<>|\p{Cntrl}]"""), "_")
+    val base = safe.substringBeforeLast('.')
+    val end = safe.removePrefix(base)
+    val used = taken.map { it.lowercase() }
+    return generateSequence(1) { it + 1 }.map { if (it == 1) "$folder/$safe" else "$folder/$base ($it)$end" }.first { it.lowercase() !in used }
+}
+
+/** Play counts as a spreadsheet, most played first. */
+fun playCountsCsv(plays: PlayCounts, find: (String) -> Track?): String {
+    fun cell(text: String) = "\"" + text.replace("\"", "\"\"") + "\""
+    val date = SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.US)
+    return "Title,Artist,Plays,Last played,File\n" + plays.paths.sortedWith(compareBy({ -plays.count(it) }, { it })).joinToString("") { path ->
+        val song = find(path)
+        val last = date.format(Date(plays.of(path)!!.lastAt))
+        "${cell(song?.title ?: path.substringAfterLast('/'))},${cell(song?.artist.orEmpty())},${plays.count(path)},$last,${cell(path)}\n"
     }
 }

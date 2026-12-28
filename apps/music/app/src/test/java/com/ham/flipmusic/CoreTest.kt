@@ -305,15 +305,27 @@ class CoreTest {
             assertThrows(Exception::class.java) { Backup.fromJson(bad) }
     }
 
-    @Test fun backupNamesSortByDateAndReadBack() {
-        val early = backupName(1_798_000_000_000); val late = backupName(1_798_000_061_000)
-        assertTrue(early < late); assertFalse(':' in early)
-        assertEquals(1_798_000_000_000, backupTime(early)); assertNull(backupTime("old stuff"))
-    }
-
     @Test fun playlistFilePointsAtSongsOnTheCard() {
         val onCard = track(1, "Hit", artist = "Band", folder = "/storage/AB/Music")
         val text = playlistFile(listOf(onCard.path, "/storage/emulated/0/gone.mp3"), "/storage/AB") { if (it == onCard.path) onCard else null }
         assertEquals("#EXTM3U\n#EXTINF:1,Band - Hit\n../../../Music/Hit.mp3\n/storage/emulated/0/gone.mp3\n", text)
+    }
+
+    @Test fun backupPathsAreSafeAndNeverRepeat() {
+        assertEquals("Queues/AC_DC_ Live_.m3u8", freePath("Queues", "AC/DC: Live?.m3u8", emptySet()))
+        assertEquals("Queues/Disc 01 (3).m3u8", freePath("Queues", "Disc 01.m3u8", setOf("Queues/DISC 01.m3u8", "Queues/Disc 01 (2).m3u8")))
+    }
+
+    @Test fun playCountsMakeAValidSpreadsheet() {
+        val plays = PlayCounts().apply { add("/a/once.mp3", 0); add("/a/twice.mp3", 0); add("/a/twice.mp3", 0) }
+        val lines = playCountsCsv(plays) { if (it.endsWith("twice.mp3")) track(1, "Say \"Hi\", Ann", artist = "Band") else null }.trim().lines()
+        assertEquals(3, lines.size)
+        assertTrue(lines[1], lines[1].startsWith("\"Say \"\"Hi\"\", Ann\",\"Band\",2,"))
+        assertTrue(lines[2], lines[2].startsWith("\"once.mp3\",\"\",1,") && lines[2].endsWith(",\"/a/once.mp3\""))
+    }
+
+    @Test fun backupSummaryCountsWhatIsInside() {
+        val b = Backup(1, QueueBook(mutableListOf(queue("a"))), Playlists().apply { create("Gym") }, PlayCounts().apply { add("a", 7) }, emptyMap())
+        assertEquals("2 playlists, 1 queue, play counts for 1 song, and settings.", b.summary())
     }
 }

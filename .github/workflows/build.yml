@@ -71,6 +71,37 @@ jobs:
           path: apps/music/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
 
+  backup:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: gradle
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+        with:
+          packages: 'platform-tools platforms;android-36 build-tools;36.0.0'
+
+      - name: Test and build Flip Backup
+        run: |
+          cd apps/backup
+          chmod +x gradlew
+          ./gradlew testDebugUnitTest assembleDebug --stacktrace
+
+      - name: Upload Flip Backup APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: flip-backup
+          path: apps/backup/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+
   basic-apps:
     runs-on: ubuntu-latest
     steps:

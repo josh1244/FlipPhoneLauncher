@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Flip Backup</string>
+    <color name="settings_bg">#F1F2F5</color>
+    <color name="settings_selected">#008CAA</color>
+    <color name="settings_softkeys">#474747</color>
+    <dimen name="row">38dp</dimen>
+    <style name="Theme.FlipBackup" parent="@android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/settings_bg</item>
+        <item name="android:statusBarColor">@color/settings_bg</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:colorAccent">@color/settings_selected</item>
+    </style>
+</resources>

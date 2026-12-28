@@ -15,6 +15,7 @@ ADB="${ADB:-$(command -v adb || echo "$HOME/android-toolchain/sdk/platform-tools
 REPO=josh1244/FlipPhoneLauncher
 LAUNCHER=com.ham.flipphonelauncher
 MUSIC=com.ham.flipmusic
+BACKUP=com.ham.flipbackup
 WEATHER=com.basicphones.weather
 TT9=io.github.sspanak.tt9
 # Pinned: this is the TT9 version known to work on this phone.
@@ -76,9 +77,14 @@ else
     install "TT9 keyboard" $TT9 "$TMP/tt9.apk"
 fi
 
-MUSIC_APK=apps/music/app/build/outputs/apk/debug/app-debug.apk
-[ -f $MUSIC_APK ] || fail "$MUSIC_APK is missing. Build it with: cd apps/music && ./gradlew assembleDebug"
-install "Flip Music" $MUSIC $MUSIC_APK
+# built NAME PACKAGE FOLDER: installs one of our Gradle apps.
+built() {
+    local apk="apps/$3/app/build/outputs/apk/debug/app-debug.apk"
+    [ -f "$apk" ] || fail "$apk is missing. Build it with: cd apps/$3 && sh ./gradlew assembleDebug"
+    install "$1" "$2" "$apk"
+}
+built "Flip Music" $MUSIC music
+built "Flip Backup" $BACKUP backup
 
 WEATHER_APK=apps/basic-weather/BasicWeather.apk
 if [ -f $WEATHER_APK ]; then install "Basic Weather" $WEATHER $WEATHER_APK
@@ -94,6 +100,7 @@ install "$(basename "$URL" .apk)" $LAUNCHER "$TMP/launcher.apk"
 
 echo "Permissions"
 grant $MUSIC READ_EXTERNAL_STORAGE
+for p in READ_EXTERNAL_STORAGE READ_CONTACTS; do grant $BACKUP $p; done
 if [ -n "$(apk_path $WEATHER)" ] || [ -f $WEATHER_APK ]; then
     for p in ACCESS_FINE_LOCATION ACCESS_COARSE_LOCATION READ_PHONE_STATE; do grant $WEATHER $p; done
 fi
@@ -115,8 +122,7 @@ if [ $CHECK = 1 ]; then echo "$TODO to do. Nothing was changed."; exit; fi
 cat <<'NEXT'
 Set up. The rest is done on the phone:
   1. Put in the SD card with your music and Backups folder.
-  2. Launcher settings (folder 9) > Restore backup, for your own layout.
-  3. Flip Music > Settings > Restore, for queues, playlists and play counts.
-  4. The first time you back up in each app, press Right, then OK, to allow access to the card.
-  5. If TT9 asks to load a dictionary the first time you type, let it.
+  2. Flip Backup > Settings > SD card access. Press Right, then OK, to allow it.
+  3. Flip Backup > Restore, for contacts, your launcher layout and Flip Music's playlists and counts.
+  4. If TT9 asks to load a dictionary the first time you type, let it.
 NEXT

@@ -8,9 +8,6 @@ import com.ham.flipphonelauncher.util.LayoutEdits
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import java.text.SimpleDateFormat
-import java.util.Date
-import java.util.Locale
 
 /** What each list in Launcher settings holds. */
 class SettingsMenus(private val ui: LauncherSettingsActivity) {
@@ -22,13 +19,11 @@ class SettingsMenus(private val ui: LauncherSettingsActivity) {
     private fun edit(change: (List<FolderItem>) -> Boolean) = AppMenuStorage.edit(ui, change)
 
     fun main() = SettingsScreen({ "Launcher settings" }) {
-        val backups = ui.card.backups
-        listOfNotNull(
+        listOf(
             SettingsRow("Arrange apps", opens = true) { ui.open(arrange()) },
             SettingsRow("Hidden apps", "${hidden().size}", opens = true) { ui.open(hiddenApps()) },
             SettingsRow("Add a screen", opens = true) { addScreen() },
-            SettingsRow("Back up to SD card") { ui.backUp() },
-            if (backups.isEmpty()) null else SettingsRow("Restore backup", "${backups.size}", opens = true) { ui.open(restoreList()) },
+            SettingsRow("Back up and restore", opens = true) { ui.openBackup() },
             SettingsRow("Launcher app info") { ui.openAppInfo(ui.packageName) },
         )
     }
@@ -115,19 +110,5 @@ class SettingsMenus(private val ui: LauncherSettingsActivity) {
                 })
             },
         )
-    }
-
-    private fun date(ms: Long) = SimpleDateFormat("MMM d yyyy, h:mm a", Locale.getDefault()).format(Date(ms))
-
-    private fun restoreList() = SettingsScreen({ "Restore backup" }) {
-        ui.card.backups.map { file ->
-            val name = file.parentFile!!.name
-            val label = backupTime(name)?.let(::date) ?: name
-            SettingsRow(label, opens = true) { ui.open(confirmRestore(label) { ui.restore(file.readText()) }) }
-        }
-    }
-
-    private fun confirmRestore(label: String, restore: () -> Unit) = SettingsScreen({ "Replace the layout?" }) {
-        listOf(SettingsRow("No, go back") { ui.back() }, SettingsRow("Use $label") { restore() })
     }
 }

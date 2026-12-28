@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Matches the phone's own Settings app, which ignores the font size setting, hence dp for text. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical">
+
+    <TextView
+        android:id="@+id/title"
+        android:layout_width="match_parent"
+        android:layout_height="38dp"
+        android:background="@color/settings_bg"
+        android:elevation="4dp"
+        android:ellipsize="end"
+        android:gravity="center"
+        android:paddingHorizontal="10dp"
+        android:singleLine="true"
+        android:textColor="@android:color/black"
+        android:textSize="20dp" />
+
+    <TextView
+        android:id="@+id/lines"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:lineSpacingExtra="2dp"
+        android:paddingHorizontal="10dp"
+        android:paddingTop="6dp"
+        android:textColor="#333333"
+        android:textSize="15dp" />
+
+    <ListView
+        android:id="@+id/list"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:divider="@null"
+        android:dividerHeight="0dp"
+        android:listSelector="@color/settings_selected" />
+
+    <TextView
+        android:id="@+id/select"
+        android:layout_width="match_parent"
+        android:layout_height="30dp"
+        android:background="@color/settings_softkeys"
+        android:gravity="center"
+        android:paddingHorizontal="10dp"
+        android:textColor="@android:color/white"
+        android:textSize="14dp" />
+</LinearLayout>

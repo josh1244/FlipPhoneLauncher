@@ -64,7 +64,7 @@ pair queues queue "$MUSIC/queues.png"
 pair search-box search "$MUSIC/search.png"
 pair playing-options playlists "$MUSIC/playlists.png"
 pair sort folders "$MUSIC/folders.png"
-pair settings restore "$MUSIC/backup.png"
+pair backup restore "$MUSIC/backup.png"
 frame_closed raw/music/outer-mockup.png "$MUSIC/outer-screen.png"
 
 for raw in raw/launcher/*.png; do

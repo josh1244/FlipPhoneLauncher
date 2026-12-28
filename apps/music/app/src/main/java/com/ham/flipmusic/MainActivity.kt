@@ -29,7 +29,6 @@ import android.widget.TextView
 import android.widget.Toast
 import java.util.Date
 
-private const val CARD_ACCESS = 2
 
 /** Draws the current screen and routes every key. The phone has no touchscreen, so nothing takes focus. */
 class MainActivity : Activity() {
@@ -127,19 +126,10 @@ class MainActivity : Activity() {
         refresh()
     }
 
-    fun backUp() {
-        val card = app.backupCard
-        if (card.root == null) return say("No SD card found")
-        if (!card.canWrite) return card.accessRequest()?.let { startActivityForResult(it, CARD_ACCESS) } ?: say("Can't write to this SD card")
-        app.backUp { saved -> say(if (saved) "Backup saved" else "Backup failed"); refresh() }
-    }
-
-    override fun onActivityResult(code: Int, result: Int, data: Intent?) {
-        super.onActivityResult(code, result, data)
-        if (code != CARD_ACCESS) return
-        val tree = data?.data?.takeIf { result == RESULT_OK } ?: return say("Backup needs access to the card")
-        app.backupCard.allowed(tree)
-        backUp()
+    /** Backups are made by Flip Backup, which asks this app for its data. */
+    fun openBackup() {
+        val app = packageManager.getLaunchIntentForPackage("com.ham.flipbackup") ?: return say("Install Flip Backup first")
+        startActivity(app)
     }
 
     // Navigation

@@ -10,8 +10,10 @@ import android.content.IntentFilter
 import android.content.pm.PackageManager
 import android.database.ContentObserver
 import android.os.Build
+import android.os.Environment
 import android.os.Handler
 import android.os.Looper
+import android.os.storage.StorageManager
 import android.provider.MediaStore
 import android.util.Log
 import java.util.concurrent.Executors
@@ -26,7 +28,6 @@ class App : Application() {
     lateinit var plays: PlayCounts
     lateinit var player: Player
     lateinit var outerScreen: OuterScreen
-    val backupCard by lazy { BackupCard(this) }
     var library = Library()
         private set
     var libraryReady = false
@@ -58,6 +59,10 @@ class App : Application() {
         if (Build.VERSION.SDK_INT >= 33) registerReceiver(playingAsked, IntentFilter(IS_PLAYING), RECEIVER_EXPORTED)
         else registerReceiver(playingAsked, IntentFilter(IS_PLAYING))
         load()
+        // Earlier versions wrote their own backups and kept access to the SD card.
+        contentResolver.persistedUriPermissions.forEach {
+            contentResolver.releasePersistableUriPermission(it.uri, Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION)
+        }
     }
 
     fun hasPermission() = checkSelfPermission(musicPermission) == PackageManager.PERMISSION_GRANTED
@@ -84,23 +89,24 @@ class App : Application() {
         }
     }
 
-    /** Calls [done] on the main thread with whether it worked. */
-    fun backUp(done: (Boolean) -> Unit) {
-        player.savePosition()
-        val now = System.currentTimeMillis()
-        val data = Backup(now, player.book, playlists, plays, store.settings()).toJson()
-        val card = backupCard.root ?: return done(false)
-        val found = library
+    /** Playlists and queues as files other players can open. */
+    private fun listFiles(): Map<String, List<Pair<String, String>>> {
+        val card = getSystemService(StorageManager::class.java).storageVolumes
+            .find { !it.isPrimary && it.uuid != null && it.state == Environment.MEDIA_MOUNTED }?.let { "/storage/${it.uuid}" }
         fun files(lists: List<Pair<String, List<String>>>) = lists.filter { it.second.isNotEmpty() }
-            .map { (name, songs) -> "$name.m3u8" to playlistFile(songs, card, found::find) }
-        val lists = mapOf(
+            .map { (name, songs) -> "$name.m3u8" to playlistFile(songs, card, library::find) }
+        return mapOf(
             "Playlists" to files(playlists.all.map { it.name to it.songs.toList() }),
             "Queues" to files(player.book.queues.map { it.name to it.songs.toList() }),
         )
-        background.execute {
-            val saved = try { backupCard.write(backupName(now), data, lists); true } catch (e: Exception) { Log.e("FlipMusic", "Backup failed", e); false }
-            main.post { done(saved) }
-        }
+    }
+
+    /** Everything for Flip Backup, by path. Call it on the main thread. */
+    fun backupFiles(): Map<String, String> = buildMap {
+        player.savePosition()
+        put(BackupSharing.DATA, Backup(System.currentTimeMillis(), player.book, playlists, plays, store.settings()).toJson())
+        for ((folder, files) in listFiles()) for ((name, text) in files) put(freePath(folder, name, keys), text)
+        if (plays.paths.isNotEmpty()) put("play-counts.csv", playCountsCsv(plays, library::find))
     }
 
     fun restore(b: Backup) {

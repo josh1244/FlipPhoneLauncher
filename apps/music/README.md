@@ -32,7 +32,7 @@ It plays the songs on your phone and SD card, and its best ideas come from
 - Search by typing on the keypad
 - Favorites and your own playlists
 - Play counts, with a Most played list
-- Dated backups on the SD card
+- Backups through [Flip Backup](../backup/)
 - The current song on the outer screen
 - Headset button controls
 - Now playing takes its colors from the cover
@@ -89,13 +89,13 @@ Browse folders within folders. Press `*` to sort, and each kind of list remember
 
 <table>
 <tr>
-<td width="50%"><img src="screenshots/backup.png" alt="Settings and the list of backups"></td>
+<td width="50%"><img src="screenshots/backup.png" alt="Flip Backup and its list of backups"></td>
 <td>
 
 ### Backups that never overwrite
 
-Each backup is a new dated folder in `Backups` on the SD card. It holds your queues, playlists,
-play counts and settings, but not the songs. Restore any of them from Settings.
+[Flip Backup](../backup/) saves your queues, playlists, play counts and settings to the SD card,
+along with contacts and the launcher's layout. Songs aren't included.
 
 Playlists and queues are also saved as `.m3u8` files that other players can open.
 
@@ -123,8 +123,7 @@ playing.
 2. Copy music to the phone or SD card over USB.
 3. Open Flip Music and allow access to your files. Songs it finds appear on their own.
 4. Pick a song and press **OK**. The left soft key returns to Now playing from any list.
-5. To make a backup, choose **Settings > Back up to SD card**. The first time, press **Right**,
-   then **OK**, to allow access to the card.
+5. To make a backup, install [Flip Backup](../backup/) and choose **Settings > Back up and restore**.
 
 ## Keys
 
@@ -189,7 +188,7 @@ place and keep your queues and playlists.
   headset clicks. `PlayerService.kt`: keeps it alive, and the notification.
 - `Library.kt` reads Android's index; `Finder.kt` adds what it missed. `Store.kt` saves state.
 - `PlayCounts.kt` decides what counts as a play and builds the lists from it.
-- `Backup.kt` is the backup file's contents; `BackupCard.kt` writes it to the SD card.
+- `Backup.kt` is what a backup holds; `MusicBackupProvider.kt` hands it to Flip Backup and no other app.
 - `Folder.kt` builds the folder tree and `Sort.kt` holds the sort orders.
 - `OuterScreen.kt` draws the outer screen, with `Blur.kt` for its background.
 - `ScreenStack.kt` decides where Back goes. `Search.kt` matches what you type.

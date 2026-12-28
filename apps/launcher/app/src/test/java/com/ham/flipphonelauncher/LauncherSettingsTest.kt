@@ -4,12 +4,11 @@ import com.ham.flipphonelauncher.model.AppItem
 import com.ham.flipphonelauncher.model.FolderItem
 import com.ham.flipphonelauncher.settings.LauncherBackup
 import com.ham.flipphonelauncher.settings.LauncherSettingsActivity
-import com.ham.flipphonelauncher.settings.backupName
-import com.ham.flipphonelauncher.settings.backupTime
 import com.ham.flipphonelauncher.settings.screenLabels
 import com.ham.flipphonelauncher.settings.screenName
 import com.ham.flipphonelauncher.util.LayoutEdits
 import com.ham.flipphonelauncher.util.StarterRules
+import com.ham.flipphonelauncher.util.withNewApps
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertThrows
@@ -81,6 +80,14 @@ class LauncherSettingsTest {
         assertTrue("com.ham.flipphonelauncher/${LauncherSettingsActivity::class.java.name}" in apps("9"))
     }
 
+    @Test fun newAppsStartInNameOrderUnlessTheFolderWasArranged() {
+        fun apps(vararg names: String) = names.map { AppItem(it, "pkg", it, 7) }
+        fun names(saved: List<AppItem>, new: List<AppItem>) = withNewApps(saved, new).map { it.label.toString() }
+        assertEquals(listOf("Camera", "Flip Music", "gallery"), names(emptyList(), apps("gallery", "Flip Music", "Camera")))
+        assertEquals(listOf("Camera", "Flip Music", "Gallery"), names(apps("Camera", "Gallery"), apps("Flip Music")))
+        assertEquals(listOf("Gallery", "Camera", "Browser", "Zoo"), names(apps("Gallery", "Camera"), apps("Zoo", "Browser")))
+    }
+
     @Test fun theOldMusicAppHidesOnlyWhenFlipMusicIsInstalled() {
         val rules = StarterRules(mapOf("old/Music" to "flip", "me/Home" to ""))
         assertTrue(rules.hidesNew("old/Music", setOf("old", "flip")))
@@ -101,6 +108,11 @@ class LauncherSettingsTest {
         assertEquals(mapOf("up" to "p.a"), copy.directionKeys)
     }
 
+    @Test fun summaryCountsFoldersAndApps() {
+        val layout = """{"folders":{"1":{"apps":[{"key":"a/b"}]},"2":{"apps":[{"key":"c/d"},{"key":"e/f"}]}}}"""
+        assertEquals("2 folders with 3 apps, and the direction key shortcuts.", LauncherBackup(layout, false, emptyMap()).summary())
+    }
+
     @Test fun damagedBackupsAreRefused() {
         val good = LauncherBackup(layout, false, emptyMap()).toJson()
         val bad = listOf(
@@ -109,11 +121,6 @@ class LauncherSettingsTest {
             LauncherBackup("""{"folders":{}}""", false, emptyMap()).toJson(),
         )
         for (text in bad) assertThrows(text, Exception::class.java) { LauncherBackup.fromJson(text) }
-    }
-
-    @Test fun backupNamesReadBack() {
-        assertEquals(1_798_480_000_000, backupTime(backupName(1_798_480_000_000)))
-        assertEquals(null, backupTime("holiday"))
     }
 
     @Test fun screensWithoutATitleGetAReadableName() {

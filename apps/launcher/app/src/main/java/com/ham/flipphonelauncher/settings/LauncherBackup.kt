@@ -1,10 +1,6 @@
 package com.ham.flipphonelauncher.settings
 
 import org.json.JSONObject
-import java.text.ParseException
-import java.text.SimpleDateFormat
-import java.util.Date
-import java.util.Locale
 
 private const val FORMAT = 1
 
@@ -14,6 +10,12 @@ class LauncherBackup(val layout: String, val gridMode: Boolean, val directionKey
         .put("flip_launcher_backup", FORMAT)
         .put("layout", JSONObject(layout)).put("grid_mode", gridMode).put("direction_keys", JSONObject(directionKeys))
         .toString(2)
+
+    fun summary(): String {
+        val folders = JSONObject(layout).getJSONObject("folders")
+        val apps = folders.keys().asSequence().sumOf { folders.getJSONObject(it).getJSONArray("apps").length() }
+        return "${folders.length()} folders with $apps apps, and the direction key shortcuts."
+    }
 
     companion object {
         /** Throws unless the whole file is usable, so a bad one never replaces anything. */
@@ -34,10 +36,3 @@ class LauncherBackup(val layout: String, val gridMode: Boolean, val directionKey
         }
     }
 }
-
-private fun folderDate() = SimpleDateFormat("yyyy-MM-dd HH-mm-ss", Locale.US)
-
-/** Sorts by date and is safe on any card, which can't have colons in names. */
-fun backupName(ms: Long): String = folderDate().format(Date(ms))
-
-fun backupTime(name: String): Long? = try { folderDate().parse(name)?.time } catch (e: ParseException) { null }

@@ -30,7 +30,7 @@ The number keys, D-pad, OK and the two soft keys do everything.
 - Apps in numbered folders, as a list or a grid
 - Quick toggles for Bluetooth, brightness and more
 - Move, hide and add apps on the phone
-- Dated backups on the SD card
+- Backups through [Flip Backup](../backup/)
 - Opens Flip Music when you open the phone mid-song
 
 </td>
@@ -89,8 +89,7 @@ them in the App Menu.
 3. Press **OK** for the App Menu.
 4. Open **Launcher settings**, in folder 9, to arrange your apps. Folder 1 opens your recent apps, and
    apps the launcher doesn't know start in folder 8. The built-in Music app starts hidden if Flip Music is installed.
-5. To save your layout, choose **Back up to SD card**. The first time, press **Right**, then **OK**,
-   to allow access to the card.
+5. To save your layout, install [Flip Backup](../backup/) and choose **Back up and restore**.
 
 ## Keys
 
@@ -119,9 +118,8 @@ Left goes back and Right opens lines with an arrow.
 - **Added screens** can be tried before you add them. Some need information from their own app and
   close straight away. Only screens that other apps are allowed to open are listed. Remove one from
   Arrange apps.
-- **Backups** hold the layout, hidden and added apps, list or grid, and the direction keys. Each is a
-  new dated folder in `Backups/Launcher`, and none is ever overwritten. Apps and Android permissions
-  aren't included. Restore replaces the layout and skips apps that aren't installed.
+- **Backups** are made by [Flip Backup](../backup/). They hold the layout, hidden and added apps, list
+  or grid, and the direction keys, but not the apps or Android permissions. Restore replaces the layout and skips apps that aren't installed.
 - **Mobile data and airplane mode** open Android's own settings page, because Android doesn't let
   apps switch them.
 - **Opening the phone** while [Flip Music](../music/) is playing goes straight to Now playing.

@@ -1,8 +1,5 @@
 package com.ham.flipmusic
 
-import android.text.format.DateFormat
-import android.util.Log
-import java.io.File
 
 /** Builds every list screen. */
 class Menus(private val app: App, private val ui: MainActivity) {
@@ -48,33 +45,8 @@ class Menus(private val app: App, private val ui: MainActivity) {
                     store.outerScreen = !store.outerScreen; app.outerScreen.update(); ui.refresh()
                 }
             },
-            Row("Back up to SD card", "") { ui.backUp() },
-            app.backupCard.backups.size.takeIf { it > 0 }?.let { Row("Restore backup", "$it", true) { ui.push(backups()) } },
+            Row("Back up and restore", opens = true) { ui.openBackup() },
         )
-    }
-
-    private fun backups() = Screen("Restore backup") {
-        app.backupCard.backups.map { file ->
-            val name = file.parentFile!!.name
-            Row(backupTime(name)?.let { backupDate(it) } ?: name, opens = true) { confirmRestore(file) }
-        }
-    }
-
-    private fun backupDate(ms: Long) = DateFormat.format("MMM d yyyy, h:mm a", ms).toString()
-
-    private fun confirmRestore(file: File) {
-        val backup = try { Backup.fromJson(file.readText()) } catch (e: Exception) {
-            Log.e("FlipMusic", "Couldn't read ${file.path}", e)
-            return ui.say("Can't read this backup")
-        }
-        ui.push(Screen("Replace everything?", isOption = true) {
-            listOf(
-                Row("Keep what I have") { ui.closeOptions() },
-                Row("Use this backup") {
-                    app.restore(backup); ui.closeOptions(); ui.refresh(); ui.say("Backup restored")
-                },
-            )
-        })
     }
 
     fun queues() = Screen("Queues", "Play something and its queue shows up here") {

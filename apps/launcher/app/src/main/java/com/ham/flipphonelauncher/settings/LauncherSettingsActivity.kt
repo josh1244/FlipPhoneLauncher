@@ -1,6 +1,5 @@
 package com.ham.flipphonelauncher.settings
 
-import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
@@ -21,11 +20,7 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.lifecycleScope
 import com.ham.flipphonelauncher.R
 import com.ham.flipphonelauncher.util.AppMenuStorage
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
-
-private const val CARD_ACCESS = 1
 
 /** Draws the current settings list and routes the keys. What the lists hold is in [SettingsMenus]. */
 class LauncherSettingsActivity : AppCompatActivity() {
@@ -36,7 +31,6 @@ class LauncherSettingsActivity : AppCompatActivity() {
 
     /** What to do with the typed name, while the text box is open. */
     private var naming: ((String) -> Unit)? = null
-    val card by lazy { BackupCard(this) }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -44,6 +38,10 @@ class LauncherSettingsActivity : AppCompatActivity() {
         // Android reserves room for on-screen buttons this phone doesn't have.
         window.decorView.setOnApplyWindowInsetsListener { view, insets ->
             view.onApplyWindowInsets(insets.replaceSystemWindowInsets(insets.systemWindowInsetLeft, insets.systemWindowInsetTop, insets.systemWindowInsetRight, 0))
+        }
+        // Earlier versions wrote their own backups and kept access to the SD card.
+        contentResolver.persistedUriPermissions.forEach {
+            contentResolver.releasePersistableUriPermission(it.uri, Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION)
         }
         list = findViewById(R.id.settings_list)
         list.adapter = adapter
@@ -167,61 +165,11 @@ class LauncherSettingsActivity : AppCompatActivity() {
         say("This phone won't open that")
     }
 
-    // Backup
-
-    fun backUp() {
-        if (!card.hasCard) return say("No SD card")
-        if (!card.canWrite) {
-            @Suppress("DEPRECATION")
-            return card.accessRequest()?.let { startActivityForResult(it, CARD_ACCESS) } ?: say("Can't write to this SD card")
-        }
-        val layout = AppMenuStorage.savedLayout(this) ?: return say("No layout to back up")
-        @Suppress("UNCHECKED_CAST")
-        val keys = directionKeys().all.filterValues { it is String } as Map<String, String>
-        val backup = LauncherBackup(layout, menuPrefs().getBoolean("grid_mode", false), keys)
-        lifecycleScope.launch {
-            val saved = withContext(Dispatchers.IO) {
-                try {
-                    card.write(backupName(System.currentTimeMillis()), backup.toJson())
-                    true
-                } catch (e: Exception) {
-                    Log.e("LauncherSettings", "Backup failed", e)
-                    false
-                }
-            }
-            say(if (saved) "Backup saved" else "Backup failed")
-            draw()
-        }
+    /** Backups are made by Flip Backup, which asks this app for its layout. */
+    fun openBackup() {
+        val app = packageManager.getLaunchIntentForPackage("com.ham.flipbackup") ?: return say("Install Flip Backup first")
+        start(app)
     }
-
-    @Deprecated("Deprecated in Java")
-    override fun onActivityResult(code: Int, result: Int, data: Intent?) {
-        super.onActivityResult(code, result, data)
-        if (code != CARD_ACCESS) return
-        val tree = data?.data?.takeIf { result == RESULT_OK } ?: return say("Backup needs access to the card")
-        card.allowed(tree)
-        backUp()
-    }
-
-    fun restore(text: String) {
-        val backup = try {
-            LauncherBackup.fromJson(text)
-        } catch (e: Exception) {
-            Log.e("LauncherSettings", "Unreadable backup", e)
-            return say("That backup is damaged")
-        }
-        if (!AppMenuStorage.replaceLayout(this, backup.layout)) return say("Restore failed")
-        menuPrefs().edit().putBoolean("grid_mode", backup.gridMode).apply()
-        directionKeys().edit().clear().apply { backup.directionKeys.forEach { (key, app) -> putString(key, app) } }.apply()
-        lifecycleScope.launch {
-            AppMenuStorage.loadApplications(this@LauncherSettingsActivity)
-            say("Layout restored")
-            back(2)
-        }
-    }
-
-    private fun menuPrefs() = getSharedPreferences("launcher_prefs", Context.MODE_PRIVATE)
-    private fun directionKeys() = getSharedPreferences("dpad_shortcuts", Context.MODE_PRIVATE)
 
     private val adapter = object : BaseAdapter() {
         override fun getCount() = rows.size

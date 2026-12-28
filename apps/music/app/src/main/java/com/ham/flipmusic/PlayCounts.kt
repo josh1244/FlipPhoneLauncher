@@ -18,6 +18,8 @@ class PlayCounts(json: String? = null) {
         }
     }
 
+    val paths: Set<String> get() = byPath.keys
+
     fun of(path: String) = byPath[path]
     fun count(path: String) = byPath[path]?.count ?: 0
     private fun lastAt(path: String) = byPath[path]?.lastAt ?: 0L

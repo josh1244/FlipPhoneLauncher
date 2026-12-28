@@ -27,7 +27,7 @@ USB debugging is off or was turned off. See the **adb lockdown** gotcha below.
 
 ## Quick setup
 
-This installs TT9, Flip Music, Basic Weather and the launcher, then sets the defaults and permissions
+This installs TT9, Flip Music, Flip Backup, Basic Weather and the launcher, then sets the defaults and permissions
 they need. It skips whatever is already right, so it's safe to run again. `--check` only reports.
 
 ```bash
@@ -35,7 +35,7 @@ they need. It skips whatever is already right, so it's safe to run again. `--che
 ./setup-phone.sh $DEV
 ```
 
-Build Flip Music and Basic Weather first. The sections below are the same steps by hand, plus the
+Build Flip Music, Flip Backup and Basic Weather first. The sections below are the same steps by hand, plus the
 optional apps, disables and sounds, which the script leaves alone.
 
 ## 1. Install the apps
@@ -45,8 +45,8 @@ All the Basic* apps and the basic launcher are re-signed with `apps/basic-messag
 
 ```bash
 # Our launcher: use the release APK from GitHub, not a local build (release-signed lineage).
-gh release download v1.29 --dir /tmp --pattern 'FlipPhoneLauncher-v1.29.apk'
-"$ADB" -s $DEV install -r -d -g /tmp/FlipPhoneLauncher-v1.29.apk      # com.ham.flipphonelauncher
+gh release download v1.30 --dir /tmp --pattern 'FlipPhoneLauncher-v1.30.apk'
+"$ADB" -s $DEV install -r -d -g /tmp/FlipPhoneLauncher-v1.30.apk      # com.ham.flipphonelauncher
 
 # The three modded Basic apps (built from apps/<name> via ./build.sh):
 "$ADB" -s $DEV install -r -d -g apps/basic-messaging/BasicMessaging-dark.apk   # com.basicphones.messaging
