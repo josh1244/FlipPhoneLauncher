@@ -248,6 +248,8 @@ object AppMenuStorage {
 
         val hiddenJson = starterConfig?.optJSONObject("hidden")
         val rules = StarterRules(hiddenJson?.keys()?.asSequence()?.associateWith { hiddenJson.getString(it) }.orEmpty())
+        val firstJson = starterConfig?.optJSONArray("first")
+        val firstApps = (0 until (firstJson?.length() ?: 0)).map { firstJson!!.getString(it) }
         val installedPackages = appInfos.map { it.activityInfo.packageName }.toSet()
 
         // Build set of all saved app keys
@@ -291,7 +293,7 @@ object AppMenuStorage {
         }
         val newAppResults = newAppDeferred.mapNotNull { it.await() }
         for ((folderId, added) in newAppResults.groupBy({ it.first }, { it.second })) {
-            folderAppMap[folderId]?.let { folderAppMap[folderId] = withNewApps(it, added).toMutableList() }
+            folderAppMap[folderId]?.let { folderAppMap[folderId] = withNewApps(it, added, firstApps).toMutableList() }
         }
 
         // Keep all apps (including hidden) in the in-memory folders so saves stay complete

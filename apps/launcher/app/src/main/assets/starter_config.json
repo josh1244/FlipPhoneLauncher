@@ -69,6 +69,11 @@
       ]
     }
   },
+  "first": [
+    "com.android.settings/com.android.settings.Settings",
+    "com.ham.flipphonelauncher/com.ham.flipphonelauncher.settings.LauncherSettingsActivity",
+    "com.ham.flipbackup/com.ham.flipbackup.MainActivity"
+  ],
   "hidden": {
     "com.android.music/com.android.music.MusicBrowserActivity": "com.ham.flipmusic",
     "com.ham.flipphonelauncher/com.ham.flipphonelauncher.HomeActivity": ""

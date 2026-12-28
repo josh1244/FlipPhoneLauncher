@@ -76,6 +76,7 @@ class SettingsMenus(private val ui: LauncherSettingsActivity) {
         listOf(
             SettingsRow("Open") { ui.openApp(app.packageName, app.activityName) },
             SettingsRow("Show in App Menu", folder(app.folderId).name) { edit { LayoutEdits.setHidden(it, app.key, false) }; ui.back() },
+            SettingsRow("App info") { ui.openAppInfo(app.packageName) },
         )
     }
 

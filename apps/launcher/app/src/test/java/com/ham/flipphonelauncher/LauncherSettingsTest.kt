@@ -81,6 +81,21 @@ class LauncherSettingsTest {
         assertTrue("com.ham.flipbackup/com.ham.flipbackup.MainActivity" in apps("9"))
     }
 
+    @Test fun systemStartsWithSettingsThenLauncherSettingsThenFlipBackup() {
+        val json = org.json.JSONObject(java.io.File("src/main/assets/starter_config.json").readText())
+        val first = json.getJSONArray("first").toList().map { it.toString() }
+        assertTrue(json.getJSONObject("folders").getJSONObject("9").getJSONArray("apps").toList().containsAll(first))
+        fun app(label: String, key: String) = AppItem(label, key.substringBefore('/'), key.substringAfter('/'), 9)
+        val settings = app("Settings", "com.android.settings/com.android.settings.Settings")
+        val launcher = app("Launcher settings", "com.ham.flipphonelauncher/${LauncherSettingsActivity::class.java.name}")
+        val backup = app("Flip Backup", "com.ham.flipbackup/com.ham.flipbackup.MainActivity")
+        val tt9 = app("TT9", "p/tt9"); val clock = app("Clock", "p/clock")
+        val expected = listOf(settings, launcher, backup, clock, tt9)
+        assertEquals(expected, withNewApps(emptyList(), listOf(tt9, backup, clock, launcher, settings), first))
+        assertEquals("installed later", expected, withNewApps(listOf(settings, launcher, clock, tt9), listOf(backup), first))
+        assertEquals("arranged by hand", listOf(tt9, settings, backup), withNewApps(listOf(tt9, settings), listOf(backup), first))
+    }
+
     @Test fun newAppsStartInNameOrderUnlessTheFolderWasArranged() {
         fun apps(vararg names: String) = names.map { AppItem(it, "pkg", it, 7) }
         fun names(saved: List<AppItem>, new: List<AppItem>) = withNewApps(saved, new).map { it.label.toString() }
