@@ -6,6 +6,6 @@ import java.io.Serializable
 
 data class FolderItem(
     val id: Int,
-    val name: String,
+    var name: String,
     val apps: MutableList<AppItem> = mutableListOf()
 ) : Serializable

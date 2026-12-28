@@ -1,9 +1,9 @@
 {
   "folders": {
     "1": {
-      "name": "Activity Launcher",
+      "name": "Recent apps",
       "apps": [
-        "de.szalkowski.activitylauncher/de.szalkowski.activitylauncher.MainActivity"
+        "com.ham.flipphonelauncher/com.ham.flipphonelauncher.RecentAppsActivity"
       ]
     },
     "2": {
@@ -40,6 +40,7 @@
     "7": {
       "name": "Media",
       "apps": [
+        "com.ham.flipmusic/com.ham.flipmusic.MainActivity",
         "com.android.camera2/com.android.camera.CameraLauncher",
         "com.android.gallery3d/com.android.gallery3d.app.GalleryActivity",
         "com.android.music/com.android.music.MusicBrowserActivity",
@@ -60,10 +61,15 @@
       "name": "System",
       "apps": [
         "com.android.settings/com.android.settings.Settings",
+        "com.ham.flipphonelauncher/com.ham.flipphonelauncher.settings.LauncherSettingsActivity",
         "com.vzw.hss.myverizon/com.vzw.hss.myverizon.ui.activities.LauncherActivity",
         "io.github.sspanak.tt9/io.github.sspanak.tt9.preferences.PreferencesActivity",
         "com.ham.flipphonelauncher/com.ham.flipphonelauncher.HomeActivity"
       ]
     }
+  },
+  "hidden": {
+    "com.android.music/com.android.music.MusicBrowserActivity": "com.ham.flipmusic",
+    "com.ham.flipphonelauncher/com.ham.flipphonelauncher.HomeActivity": ""
   }
 }

@@ -8,5 +8,9 @@ data class AppItem(
     var isHidden: Boolean = false,
     // Optional icon source override (e.g. show the OEM Messages icon but launch Basic Messaging).
     val iconPackage: String? = null,
-    val iconActivity: String? = null
-)
+    val iconActivity: String? = null,
+    // A screen picked in Launcher settings; it isn't in Android's own app list.
+    val isAdded: Boolean = false
+) {
+    val key get() = "$packageName/$activityName"
+}

@@ -22,4 +22,10 @@
         <!-- Ensure the window background is null to show wallpaper set in code -->
         <item name="android:windowBackground">@null</item>
     </style>
+
+    <style name="Theme.LauncherSettings" parent="Theme.FlipPhoneLauncher">
+        <item name="android:windowBackground">@color/settings_bg</item>
+        <item name="android:statusBarColor">@color/settings_bg</item>
+        <item name="android:windowLightStatusBar" tools:targetApi="m">true</item>
+    </style>
 </resources>

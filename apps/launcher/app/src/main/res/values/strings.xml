@@ -7,4 +7,6 @@
     <string name="shortcut_airplane_mode">Airplane Mode</string>
     <string name="shortcut_location">Location</string>
     <string name="messaging_redirect_desc">Redirects the hardware messaging key to Basic Messaging instead of the stock Messaging app.</string>
+    <string name="launcher_settings">Launcher settings</string>
+    <string name="recent_apps">Recent apps</string>
 </resources>

@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Matches the phone's own Settings app, which ignores the font size setting, hence dp for text. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical">
+
+    <TextView
+        android:id="@+id/settings_title"
+        android:layout_width="match_parent"
+        android:layout_height="38dp"
+        android:background="@color/settings_bg"
+        android:elevation="4dp"
+        android:ellipsize="end"
+        android:gravity="center"
+        android:paddingHorizontal="10dp"
+        android:singleLine="true"
+        android:textColor="@color/black"
+        android:textSize="20dp" />
+
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
+
+        <ListView
+            android:id="@+id/settings_list"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:divider="@null"
+            android:dividerHeight="0dp"
+            android:listSelector="@color/settings_selected" />
+
+        <TextView
+            android:id="@+id/settings_empty"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:gravity="center"
+            android:textColor="@color/black"
+            android:textSize="16dp" />
+
+        <EditText
+            android:id="@+id/settings_name"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_margin="10dp"
+            android:backgroundTint="@color/settings_selected"
+            android:imeOptions="actionDone|flagNoExtractUi"
+            android:importantForAutofill="no"
+            android:inputType="textCapWords"
+            android:maxLength="20"
+            android:singleLine="true"
+            android:textColor="@color/black"
+            android:textSize="16dp"
+            android:visibility="gone" />
+    </FrameLayout>
+
+    <TextView
+        android:id="@+id/settings_select"
+        android:layout_width="match_parent"
+        android:layout_height="30dp"
+        android:background="@color/settings_softkeys"
+        android:gravity="center"
+        android:paddingHorizontal="10dp"
+        android:textColor="@color/white"
+        android:textSize="14dp" />
+</LinearLayout>

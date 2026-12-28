@@ -30,8 +30,8 @@ jobs:
       - name: Make gradlew executable
         run: chmod +x apps/launcher/gradlew
 
-      - name: Build debug APK
-        run: cd apps/launcher && ./gradlew assembleDebug --stacktrace
+      - name: Test and build debug APK
+        run: cd apps/launcher && ./gradlew testDebugUnitTest assembleDebug --stacktrace
 
       - name: Upload debug APK
         uses: actions/upload-artifact@v4

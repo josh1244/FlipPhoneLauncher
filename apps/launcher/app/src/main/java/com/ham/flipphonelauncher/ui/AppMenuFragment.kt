@@ -32,7 +32,23 @@ class AppMenuFragment : Fragment(), KeyEventHandler {
     fun setActive(active: Boolean) {
         isActive = active
         // Re-entering the App Menu resets the highlight to the first item, like the old version.
-        if (active) resetSelectionToFirst()
+        if (active) {
+            resetSelectionToFirst()
+            reloadIfChanged()
+        }
+    }
+
+    // Picks up installs, removals and Launcher settings changes made since the lists were built.
+    private fun reloadIfChanged() {
+        val view = view ?: return
+        val ctx = requireContext()
+        viewLifecycleOwner.lifecycleScope.launch {
+            val latest = AppMenuStorage.loadApplications(ctx)
+            val gridMode = prefs?.getBoolean(KEY_GRID_MODE, false) ?: false
+            if (latest.folders === appMenuState?.folders && gridMode == (appMenuState?.layoutType == LayoutType.GRID)) return@launch
+            appMenuState = latest
+            setupViews(view, ctx)
+        }
     }
 
     private fun resetSelectionToFirst() {
@@ -90,6 +106,7 @@ class AppMenuFragment : Fragment(), KeyEventHandler {
         listRecycler?.itemAnimator = null
         gridRecycler?.itemAnimator = null
         val gridSpace = (8 * resources.displayMetrics.density).toInt()
+        while ((gridRecycler?.itemDecorationCount ?: 0) > 0) gridRecycler?.removeItemDecorationAt(0)
         gridRecycler?.addItemDecoration(com.ham.flipphonelauncher.util.GridSpacingItemDecoration(GRID_COLS, gridSpace))
 
         listAdapter = AppListRecyclerAdapter(state.folders, viewLifecycleOwner.lifecycleScope) { appItem -> launchApp(appItem) }

@@ -37,6 +37,7 @@ android {
         versionName = System.getenv("VERSION_NAME") ?: "1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        manifestPlaceholders["homeCategory"] = "android.intent.category.HOME"
     }
 
     signingConfigs {
@@ -51,6 +52,12 @@ android {
     }
 
     buildTypes {
+        // Installs beside the real launcher for trying changes; it can't become the home screen.
+        create("trial") {
+            initWith(getByName("debug"))
+            applicationIdSuffix = ".trial"
+            manifestPlaceholders["homeCategory"] = "com.ham.flipphonelauncher.NOT_HOME"
+        }
         release {
             isMinifyEnabled = false
             proguardFiles(
@@ -79,6 +86,7 @@ dependencies {
     implementation(libs.androidx.lifecycle.runtime.ktx)
     implementation(libs.androidx.recyclerview)
     testImplementation(libs.junit)
+    testImplementation(libs.json)
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)
 }

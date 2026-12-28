@@ -1,6 +1,8 @@
 package com.ham.flipphonelauncher.util
 
+import android.content.ComponentName
 import android.content.Context
+import android.content.pm.PackageManager
 import com.ham.flipphonelauncher.model.AppMenuState
 import org.json.JSONObject
 import org.json.JSONArray
@@ -82,6 +84,7 @@ object AppMenuStorage {
                     appObj.put("key", appKey)
                     appObj.put("label", app.label.toString())
                     appObj.put("hidden", app.isHidden)
+                    if (app.isAdded) appObj.put("added", true)
                     appsArray.put(appObj)
                     seenApps.add(appKey)
                 }
@@ -155,7 +158,8 @@ object AppMenuStorage {
                         packageName = appKey.substringBefore("/"),
                         activityName = appKey.substringAfter("/", ""),
                         folderId = folderId,
-                        isHidden = isHidden
+                        isHidden = isHidden,
+                        isAdded = appObj.optBoolean("added", false)
                     )
                 } else {
                     // Backward compatibility: plain string
@@ -242,8 +246,15 @@ object AppMenuStorage {
             }
         } ?: emptyMap()
 
+        val starterOrder = starterAppToFolder.keys.withIndex().associate { it.value to it.index }
+        val hiddenJson = starterConfig?.optJSONObject("hidden")
+        val rules = StarterRules(hiddenJson?.keys()?.asSequence()?.associateWith { hiddenJson.getString(it) }.orEmpty())
+        val installedPackages = appInfos.map { it.activityInfo.packageName }.toSet()
+
         // Build set of all saved app keys
         val allSavedApps = folderData.values.flatMap { it.second.map { appItem -> remapKey(appItem.packageName + "/" + appItem.activityName) } }.toSet()
+        val newPackages = appInfos.filter { it.activityInfo.packageName + "/" + it.activityInfo.name !in allSavedApps }
+            .map { it.activityInfo.packageName }.toSet()
         val lastFolderId = if (folderIds.size >= 8) folderIds[7] else folderIds.last()
 
         // Prepare a map of folderId to mutable app list
@@ -257,7 +268,9 @@ object AppMenuStorage {
                     val key = remapKey(appItem.packageName + "/" + appItem.activityName)
                     val resolveInfo = appInfoMap[key]
                     if (resolveInfo != null) {
-                        Pair(folderId, buildAppItem(key, resolveInfo, folderId, appItem.isHidden))
+                        Pair(folderId, buildAppItem(key, resolveInfo, folderId, appItem.isHidden || rules.hidesSaved(key, newPackages)))
+                    } else if (appItem.isAdded && isInstalled(pm, appItem)) {
+                        Pair(folderId, appItem)
                     } else null
                 }
             }
@@ -273,11 +286,11 @@ object AppMenuStorage {
                 val key = resolveInfo.activityInfo.packageName + "/" + resolveInfo.activityInfo.name
                 if (key !in allSavedApps) {
                     val folderId = starterAppToFolder[key] ?: lastFolderId
-                    Pair(folderId, buildAppItem(key, resolveInfo, folderId, false))
+                    Pair(folderId, buildAppItem(key, resolveInfo, folderId, rules.hidesNew(key, installedPackages)))
                 } else null
             }
         }
-        val newAppResults = newAppDeferred.mapNotNull { it.await() }
+        val newAppResults = newAppDeferred.mapNotNull { it.await() }.sortedBy { starterOrder[it.second.key] ?: Int.MAX_VALUE }
         for ((folderId, appDetail) in newAppResults) {
             folderAppMap[folderId]?.add(appDetail)
         }
@@ -304,6 +317,32 @@ object AppMenuStorage {
         cachedState = state
         state
         }
+    }
+
+    private fun isInstalled(pm: PackageManager, app: AppItem): Boolean = try {
+        pm.getActivityInfo(ComponentName(app.packageName, app.activityName), 0)
+        true
+    } catch (e: PackageManager.NameNotFoundException) {
+        false
+    }
+
+    // Every folder, hidden apps included. Call loadApplications first.
+    fun allFolders(): List<FolderItem> = folders
+
+    // Runs a change from LayoutEdits and saves it if it did something.
+    fun edit(context: Context, change: (List<FolderItem>) -> Boolean): Boolean {
+        if (!change(folders)) return false
+        saveLauncherData(context)
+        invalidate()
+        return true
+    }
+
+    fun savedLayout(context: Context): String? = loadConfigFromExternalStorage(context)
+
+    fun replaceLayout(context: Context, json: String): Boolean {
+        val saved = saveConfigToExternalStorage(context, json)
+        invalidate()
+        return saved
     }
 
     // Drop the cached snapshot so the next load rebuilds (e.g. after a package or layout change).
@@ -337,68 +376,12 @@ object AppMenuStorage {
         if (starterConfigLoaded) return starterConfigCache
         starterConfigCache = try {
             val json = context.assets.open("starter_config.json").use { it.readBytes() }.toString(Charsets.UTF_8)
-            JSONObject(json)
+            // Launcher Test has its own package name, and its icons belong in the same folders.
+            JSONObject(json.replace("com.ham.flipphonelauncher/", "${context.packageName}/"))
         } catch (e: Exception) {
             null
         }
         starterConfigLoaded = true
         return starterConfigCache
-    }
-
-    /**
-     * Hide an app from the launcher
-     */
-    fun hideApp(context: Context, packageName: String, activityName: String): Boolean {
-        var found = false
-        for (folder in folders) {
-            for (app in folder.apps) {
-                if (app.packageName == packageName && app.activityName == activityName) {
-                    app.isHidden = true
-                    found = true
-                }
-            }
-        }
-        if (found) {
-            saveLauncherData(context)
-            invalidate()
-        }
-        return found
-    }
-
-    /**
-     * Show a previously hidden app
-     */
-    fun showApp(context: Context, packageName: String, activityName: String): Boolean {
-        var found = false
-        for (folder in folders) {
-            for (app in folder.apps) {
-                if (app.packageName == packageName && app.activityName == activityName) {
-                    app.isHidden = false
-                    found = true
-                }
-            }
-        }
-        if (found) {
-            saveLauncherData(context)
-            invalidate()
-        }
-        return found
-    }
-
-    /**
-     * Get all hidden apps (loads fresh data from config)
-     */
-    fun getHiddenApps(context: Context): List<AppItem> {
-        val folderData = loadLauncherData(context)
-        val hiddenApps = mutableListOf<AppItem>()
-        for ((_, pair) in folderData) {
-            val (_, appItems) = pair
-            for (app in appItems) {
-                if (app.isHidden) {
-                    hiddenApps.add(app)
-                }
-            }
-        }
-        return hiddenApps
     }
 }
