@@ -18,7 +18,8 @@ class RecentAppsActivity : Activity() {
     }
 
     private fun open(screen: String): Boolean = try {
-        startActivity(Intent().setClassName(SYSTEM_UI, screen).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        // Without TASK_ON_HOME, Back can uncover Android's cards screen left open behind the list.
+        startActivity(Intent().setClassName(SYSTEM_UI, screen).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_TASK_ON_HOME))
         true
     } catch (e: Exception) {
         Log.w("RecentApps", "Couldn't open $screen", e)
