@@ -45,8 +45,8 @@ All the Basic* apps and the basic launcher are re-signed with `apps/basic-messag
 
 ```bash
 # Our launcher: use the release APK from GitHub, not a local build (release-signed lineage).
-gh release download v1.30 --dir /tmp --pattern 'FlipPhoneLauncher-v1.30.apk'
-"$ADB" -s $DEV install -r -d -g /tmp/FlipPhoneLauncher-v1.30.apk      # com.ham.flipphonelauncher
+gh release download v1.31 --dir /tmp --pattern 'FlipPhoneLauncher-v1.31.apk'
+"$ADB" -s $DEV install -r -d -g /tmp/FlipPhoneLauncher-v1.31.apk      # com.ham.flipphonelauncher
 
 # The three modded Basic apps (built from apps/<name> via ./build.sh):
 "$ADB" -s $DEV install -r -d -g apps/basic-messaging/BasicMessaging-dark.apk   # com.basicphones.messaging
