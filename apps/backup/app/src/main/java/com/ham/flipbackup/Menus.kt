@@ -54,7 +54,7 @@ class Menus(private val ui: MainActivity) {
 
     private fun read(backup: SavedBackup) = ui.work({
         items.filter { it.id in backup.files }.map { item ->
-            val saved = backup.files.getValue(item.id).readText()
+            val saved = backup.text(item.id)
             RestoreStep(item, saved, item.question(ui, saved))
         }
     }) { steps -> ask(steps, 0) }

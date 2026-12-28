@@ -100,7 +100,7 @@ install "$(basename "$URL" .apk)" $LAUNCHER "$TMP/launcher.apk"
 
 echo "Permissions"
 grant $MUSIC READ_EXTERNAL_STORAGE
-for p in READ_EXTERNAL_STORAGE READ_CONTACTS; do grant $BACKUP $p; done
+for p in READ_EXTERNAL_STORAGE WRITE_EXTERNAL_STORAGE READ_CONTACTS; do grant $BACKUP $p; done
 if [ -n "$(apk_path $WEATHER)" ] || [ -f $WEATHER_APK ]; then
     for p in ACCESS_FINE_LOCATION ACCESS_COARSE_LOCATION READ_PHONE_STATE; do grant $WEATHER $p; done
 fi
@@ -124,6 +124,6 @@ Set up. The rest is done on the phone:
   1. Put in the SD card with your music and Backups folder.
   2. Flip Backup > Settings > SD card access. Press Right, then OK, to allow it.
   3. Flip Backup > Settings > What to back up. Turn on Call history and Calendar, and choose Allow.
-  4. Flip Backup > Restore, for contacts, calls, events, your launcher layout and Flip Music's playlists and counts.
+  4. Flip Backup > Restore, for contacts, calls, events, notes, your launcher layout and Flip Music's playlists and counts.
   5. If TT9 asks to load a dictionary the first time you type, let it.
 NEXT

@@ -25,6 +25,14 @@ class SavedBackupTest {
         assertEquals("2026-12-28 14-20-26", backupName(found[1].time))
     }
 
+    @Test fun aFolderOfNotesIsOneItem() {
+        save("2026-12-28 15-00-00/Notes/b.txt"); save("2026-12-28 15-00-00/Notes/a.txt"); File(card.root, "2026-12-28 16-00-00/Notes").mkdirs()
+        val found = findBackups(card.root).single()
+        assertEquals(setOf(NOTES), found.files.keys)
+        assertEquals(textToSave(NOTES, mapOf("Notes/b.txt" to "x", "Notes/a.txt" to "x", "contacts.vcf" to "y")), found.text(NOTES))
+        assertNull(textToSave(NOTES, mapOf("contacts.vcf" to "y")))
+    }
+
     @Test fun unfinishedAndUnrelatedFoldersAreNotBackups() {
         save("2026-12-28 15-00-00/contacts.vcf"); save("2026-12-28 16-00-00/.nomedia"); save("Photos/contacts.vcf"); save("notes.txt")
         assertEquals(0, findBackups(card.root, unfinished = "2026-12-28 15-00-00").size)

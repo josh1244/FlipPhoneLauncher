@@ -104,6 +104,7 @@ fun backupItems(context: Context): List<BackupItem> = listOf(
     ContactsItem,
     CallsItem,
     CalendarItem,
+    NotesItem,
     AppItem(LAUNCHER, "Launcher", context.getString(R.string.launcher_package), "Replaces your current layout."),
     AppItem(MUSIC, "Flip Music", "com.ham.flipmusic", "Replaces what Flip Music has. Songs aren’t touched."),
 )

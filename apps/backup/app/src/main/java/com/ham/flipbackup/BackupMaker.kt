@@ -46,6 +46,6 @@ private fun List<BackupItem>.ids() = map { it.id }.toSet()
 
 private fun matchesNewest(card: BackupCard, files: Map<String, String>): Boolean {
     val newest = card.backups.firstOrNull() ?: return false
-    val new = PLACES.filterValues { it in files }
-    return newest.files.keys == new.keys && new.all { (id, path) -> sameData(newest.files.getValue(id).readText(), files.getValue(path)) }
+    val new = PLACES.keys.mapNotNull { id -> textToSave(id, files)?.let { id to it } }.toMap()
+    return newest.files.keys == new.keys && new.all { (id, text) -> sameData(newest.text(id), text) }
 }

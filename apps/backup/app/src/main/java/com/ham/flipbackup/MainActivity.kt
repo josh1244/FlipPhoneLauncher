@@ -18,6 +18,7 @@ import android.widget.AdapterView
 import android.widget.BaseAdapter
 import android.widget.LinearLayout
 import android.widget.ListView
+import android.widget.ScrollView
 import android.widget.TextView
 import android.widget.Toast
 
@@ -32,6 +33,7 @@ class MainActivity : Activity() {
     private var rows: List<Row> = emptyList()
     private val list by lazy { findViewById<ListView>(R.id.list) }
     private val linesView by lazy { findViewById<TextView>(R.id.lines) }
+    private val linesScroll by lazy { findViewById<ScrollView>(R.id.lines_scroll) }
     private val menus by lazy { Menus(this) }
     val card by lazy { BackupCard(this) }
     private val main = Handler(Looper.getMainLooper())
@@ -55,7 +57,7 @@ class MainActivity : Activity() {
         }
         stack.add(menus.main())
         BackupJob.start(this)
-        val wanted = arrayOf(Manifest.permission.READ_CONTACTS, Manifest.permission.READ_EXTERNAL_STORAGE)
+        val wanted = arrayOf(Manifest.permission.READ_CONTACTS, Manifest.permission.READ_EXTERNAL_STORAGE, Manifest.permission.WRITE_EXTERNAL_STORAGE)
         if (wanted.any { !hasPermission(this, it) }) requestPermissions(wanted, PERMISSIONS)
     }
 
@@ -197,7 +199,8 @@ class MainActivity : Activity() {
                 append(line.text, StyleSpan(if (line.bold) Typeface.BOLD else Typeface.NORMAL), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
             }
         }
-        linesView.visibility = if (lines.isEmpty()) View.GONE else View.VISIBLE
+        linesScroll.scrollTo(0, 0)
+        linesScroll.visibility = if (lines.isEmpty()) View.GONE else View.VISIBLE
         (list.layoutParams as LinearLayout.LayoutParams).let {
             it.weight = if (lines.isEmpty()) 1f else 0f
             it.height = if (lines.isEmpty()) 0 else rows.size * resources.getDimensionPixelSize(R.dimen.row)
@@ -220,8 +223,24 @@ class MainActivity : Activity() {
         row.action()
     }
 
+    /** Down shows the rest of the text before it moves to the next row, so nothing is agreed to unread. */
+    private fun scrollLines(code: Int): Boolean {
+        if (linesScroll.visibility != View.VISIBLE) return false
+        val most = maxOf(0, linesView.height - linesScroll.height)
+        val step = 2 * linesView.lineHeight
+        val to = when {
+            code == KeyEvent.KEYCODE_DPAD_DOWN -> minOf(most, linesScroll.scrollY + step)
+            code == KeyEvent.KEYCODE_DPAD_UP && list.selectedItemPosition <= 0 -> maxOf(0, linesScroll.scrollY - step)
+            else -> return false
+        }
+        if (to == linesScroll.scrollY) return false
+        linesScroll.scrollTo(0, to)
+        return true
+    }
+
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
         val code = event.keyCode
+        if (event.action == KeyEvent.ACTION_DOWN && scrollLines(code)) return true
         val mine = code == KeyEvent.KEYCODE_BACK || code == KeyEvent.KEYCODE_DPAD_LEFT || code == KeyEvent.KEYCODE_DPAD_RIGHT ||
             code in KeyEvent.KEYCODE_1..KeyEvent.KEYCODE_9
         if (!mine) return super.dispatchKeyEvent(event)
