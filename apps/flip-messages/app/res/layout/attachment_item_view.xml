@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<com.android.mms.ui.AttachmentItemView android:background="@drawable/recyclerview_item_background" android:layout_width="fill_parent" android:layout_height="54.0px"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <RelativeLayout android:layout_gravity="center" android:duplicateParentState="true" android:layout_width="fill_parent" android:layout_height="wrap_content">
+        <FrameLayout android:layout_gravity="center|left" android:id="@id/image_Layout" android:duplicateParentState="true" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginLeft="10.0px" android:layout_marginTop="11.0px" android:layout_marginRight="10.0px" android:layout_marginBottom="11.0px" android:layout_alignParentLeft="true">
+            <RelativeLayout android:layout_gravity="center" android:duplicateParentState="true" android:layout_width="wrap_content" android:layout_height="wrap_content">
+                <ImageView android:layout_gravity="center" android:id="@id/image_view" android:visibility="gone" android:duplicateParentState="true" android:layout_width="32.0px" android:layout_height="32.0px" android:scaleType="fitCenter" android:layout_centerInParent="true" />
+                <ImageView android:id="@id/video_image" android:visibility="gone" android:layout_width="16.0px" android:layout_height="16.0px" android:src="@drawable/new_ic_gallery_video_overlay" android:scaleType="fitCenter" android:layout_centerInParent="true" />
+            </RelativeLayout>
+        </FrameLayout>
+        <LinearLayout android:layout_gravity="center|left" android:orientation="vertical" android:duplicateParentState="true" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_toRightOf="@id/image_Layout">
+            <TextView android:textSize="18.0sp" android:textColor="@drawable/fullview_text_color" android:ellipsize="middle" android:layout_gravity="center_horizontal" android:id="@id/attachment_name" android:visibility="gone" android:duplicateParentState="true" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="4.0px" android:layout_marginBottom="2.0px" android:maxWidth="150.0px" android:maxLines="1" />
+            <TextView android:textSize="14.0sp" android:textColor="@drawable/fullview_small_text_color" android:layout_gravity="center|left" android:id="@id/attachment_size" android:visibility="gone" android:duplicateParentState="true" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="2.0px" android:layout_marginBottom="4.0px" />
+        </LinearLayout>
+    </RelativeLayout>
+</com.android.mms.ui.AttachmentItemView>

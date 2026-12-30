@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout android:orientation="vertical" android:id="@id/attachment_view" android:paddingLeft="29.0px" android:paddingBottom="5.0px" android:layout_width="wrap_content" android:layout_height="wrap_content"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <RelativeLayout android:duplicateParentState="true" android:layout_width="wrap_content" android:layout_height="wrap_content">
+        <FrameLayout android:paddingTop="2.0px" android:paddingBottom="1.0px" android:duplicateParentState="true" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_centerHorizontal="true">
+            <RelativeLayout android:id="@id/attachment_image_layout" android:paddingLeft="2.0px" android:paddingTop="2.0px" android:paddingRight="2.0px" android:paddingBottom="2.0px" android:layout_width="wrap_content" android:layout_height="wrap_content">
+                <ImageView android:id="@id/attachment_image" android:layout_width="32.0px" android:layout_height="32.0px" android:layout_centerInParent="true" />
+                <ImageView android:id="@id/video_image" android:layout_width="16.0px" android:layout_height="16.0px" android:src="@drawable/new_ic_gallery_video_overlay" android:scaleType="fitCenter" android:layout_centerInParent="true" />
+            </RelativeLayout>
+        </FrameLayout>
+        <TextView android:textSize="10.0px" android:textColor="#ff666666" android:id="@id/attachment_size" android:layout_width="wrap_content" android:layout_height="11.0px" android:layout_marginBottom="2.0px" android:layout_alignParentBottom="true" android:layout_centerHorizontal="true" />
+    </RelativeLayout>
+</LinearLayout>

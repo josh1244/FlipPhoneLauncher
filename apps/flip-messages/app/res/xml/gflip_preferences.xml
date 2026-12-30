@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PreferenceScreen android:key="pref_key_root"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <com.android.mms.ui.NotificationSoundPreference android:layout="@layout/custom_preference_layout" android:title="@string/pref_settings_notification_title" android:key="pref_key_ringtone" android:defaultValue="@string/pref_defaultValue_notification_ringtone" android:ringtoneType="notification" />
+    <Preference android:layout="@layout/custom_preference_layout" android:title="@string/pref_title_notification_vibrateWhen" android:key="pref_key_vibrate" />
+    <Preference android:layout="@layout/custom_preference_layout" android:title="@string/pref_settings_signature_title" android:key="pref_key_edit_signature" />
+    <Preference android:layout="@layout/custom_preference_layout" android:title="@string/pref_title_auto_delete" android:key="pref_key_auto_delete" android:summary="@string/pref_summary_auto_delete" />
+    <Preference android:title="@string/pref_settings_sms_delete_limit_title" android:key="pref_key_sms_delete_limit" android:shouldDisableView="true" />
+    <Preference android:layout="@layout/custom_preference_layout" android:title="@string/pref_settings_read_receipt_title" android:key="pref_key_send_read_receipt" android:summary="@string/pref_settings_read_receipt_summary" />
+    <Preference android:layout="@layout/custom_preference_layout" android:title="@string/pref_settings_request_receipt_title" android:key="pref_key_request_receipt" android:summary="@string/pref_settings_request_receipt_summary" />
+    <Preference android:layout="@layout/custom_preference_layout" android:title="@string/pref_title_mms_auto_retrieval" android:key="pref_key_mms_auto_retrieval" android:summary="@string/pref_summary_mms_auto_retrieval" />
+    <Preference android:title="@string/pref_title_mms_retrieval_during_roaming" android:key="pref_key_mms_retrieval_during_roaming" android:summary="@string/pref_summary_mms_retrieval_during_roaming" />
+    <Preference android:layout="@layout/custom_preference_layout" android:title="@string/pref_title_mms_group_mms" android:key="pref_key_mms_group_mms" android:summary="@string/pref_summary_mms_group_mms" />
+</PreferenceScreen>

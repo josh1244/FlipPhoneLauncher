@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout android:gravity="center_horizontal" android:orientation="vertical" android:background="@drawable/textview_background_hascorner" android:layout_width="fill_parent" android:layout_height="fill_parent"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <TextView android:textSize="18.0px" android:textColor="@drawable/text_background" android:gravity="center|left" android:id="@id/dialog_text_one" android:background="@drawable/textview_background_hascorner" android:paddingLeft="10.0px" android:focusable="true" android:clickable="true" android:layout_width="fill_parent" android:layout_height="34.0px" />
+    <ImageView android:id="@id/image_one" android:background="@color/layout_color" android:layout_width="fill_parent" android:layout_height="1.0px" />
+    <TextView android:textSize="18.0px" android:textColor="@drawable/text_background" android:gravity="center|left" android:id="@id/dialog_text_two" android:background="@drawable/textview_background" android:paddingLeft="10.0px" android:focusable="true" android:clickable="true" android:layout_width="fill_parent" android:layout_height="34.0px" />
+    <ImageView android:id="@id/image_two" android:background="@color/layout_color" android:layout_width="fill_parent" android:layout_height="1.0px" />
+    <TextView android:textSize="18.0px" android:textColor="@drawable/text_background" android:gravity="center|left" android:id="@id/dialog_text_three" android:background="@drawable/textview_background" android:paddingLeft="10.0px" android:focusable="true" android:clickable="true" android:layout_width="fill_parent" android:layout_height="34.0px" />
+    <ImageView android:id="@id/image_three" android:background="@color/layout_color" android:layout_width="fill_parent" android:layout_height="1.0px" />
+    <TextView android:textSize="18.0px" android:textColor="@drawable/text_background" android:gravity="center|left" android:id="@id/dialog_text_four" android:background="@drawable/textview_background" android:paddingLeft="10.0px" android:focusable="true" android:clickable="true" android:layout_width="fill_parent" android:layout_height="34.0px" />
+</LinearLayout>

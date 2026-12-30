@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PreferenceScreen android:title="@string/pref_title_mms_save_time" android:key="pref_key_sms_validity_period"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <ListPreference android:entries="@array/save_time" android:title="@string/settings_pre_sim1" android:key="pref_key_mms_validity_period_for_sim1" android:defaultValue="@string/default_mms_validity_period" android:dialogTitle="@string/pref_title_mms_save_time_slot1" android:entryValues="@array/save_time_values" />
+    <ListPreference android:entries="@array/save_time" android:title="@string/settings_pre_sim2" android:key="pref_key_mms_validity_period_for_sim2" android:defaultValue="@string/default_mms_validity_period" android:dialogTitle="@string/pref_title_mms_save_time_slot2" android:entryValues="@array/save_time_values" />
+</PreferenceScreen>

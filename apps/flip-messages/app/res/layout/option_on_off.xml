@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout android:orientation="vertical" android:layout_width="fill_parent" android:layout_height="fill_parent"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <LinearLayout android:orientation="vertical" android:layout_width="fill_parent" android:layout_height="wrap_content" android:layout_weight="1.0">
+        <RadioGroup android:orientation="vertical" android:layout_width="fill_parent" android:layout_height="wrap_content">
+            <RadioButton android:textSize="18.0sp" android:textColor="@drawable/option_font_color" android:gravity="center_vertical" android:id="@id/rbtn_on" android:background="@drawable/list_item_background" android:paddingLeft="10.0px" android:paddingRight="10.0px" android:layout_width="fill_parent" android:layout_height="40.0dip" android:button="@null" android:text="@string/radio_button_on" android:drawableLeft="@drawable/btn_radio" android:drawablePadding="8.0px" />
+            <RadioButton android:textSize="18.0sp" android:textColor="@drawable/option_font_color" android:gravity="center_vertical" android:id="@id/rbtn_off" android:background="@drawable/list_item_background" android:paddingLeft="10.0px" android:paddingRight="10.0px" android:layout_width="fill_parent" android:layout_height="40.0dip" android:button="@null" android:text="@string/radio_button_off" android:drawableLeft="@drawable/btn_radio" android:drawablePadding="8.0px" />
+        </RadioGroup>
+    </LinearLayout>
+    <MenuBar android:id="@id/menu_bar" android:layout_width="fill_parent" android:layout_height="wrap_content" />
+</LinearLayout>

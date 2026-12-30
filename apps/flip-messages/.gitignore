@@ -1,0 +1,7 @@
+# build outputs
+FlipMessages.apk
+*.idsig
+app/build/
+app/dist/
+# the phone framework the app builds against
+!framework/framework-res.apk

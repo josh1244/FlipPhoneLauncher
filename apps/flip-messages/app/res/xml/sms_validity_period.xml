@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PreferenceScreen android:title="@string/pref_title_sms_validity_period" android:key="pref_key_sms_validity_period"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <ListPreference android:entries="@array/entries_sms_validity_period" android:title="@string/settings_pre_sim1" android:key="pref_key_sms_validity_period_for_sim1" android:defaultValue="@string/default_sms_validity_period" android:dialogTitle="@string/pref_title_sms_validity_period" android:entryValues="@array/entries_sms_validity_period_value" />
+    <ListPreference android:entries="@array/entries_sms_validity_period" android:title="@string/settings_pre_sim2" android:key="pref_key_sms_validity_period_for_sim2" android:defaultValue="@string/default_sms_validity_period" android:dialogTitle="@string/pref_title_sms_validity_period" android:entryValues="@array/entries_sms_validity_period_value" />
+</PreferenceScreen>

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout android:id="@id/play_video_pic_layout" android:clickable="true" android:layout_width="fill_parent" android:layout_height="fill_parent"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <ImageView android:id="@id/mms_thumbnail" android:layout_width="@dimen/gf_mms_inline_attachment_size_width" android:layout_height="@dimen/gf_mms_inline_attachment_size_height" />
+    <ImageView android:layout_gravity="center" android:id="@id/mms_playback_thumbnail" android:visibility="gone" android:layout_width="wrap_content" android:layout_height="wrap_content" android:src="@drawable/video_play" />
+</FrameLayout>

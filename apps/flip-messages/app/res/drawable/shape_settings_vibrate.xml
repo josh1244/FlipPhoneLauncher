@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<selector
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_focused="true">
+        <shape android:shape="rectangle"
+          xmlns:android="http://schemas.android.com/apk/res/android">
+            <corners android:topLeftRadius="4.0px" android:topRightRadius="4.0px" />
+            <solid android:color="@color/hasfocus_color" />
+        </shape>
+    </item>
+    <item>
+        <shape android:shape="rectangle"
+          xmlns:android="http://schemas.android.com/apk/res/android">
+            <corners android:topLeftRadius="4.0px" android:topRightRadius="4.0px" />
+            <solid android:color="@color/white" />
+        </shape>
+    </item>
+</selector>

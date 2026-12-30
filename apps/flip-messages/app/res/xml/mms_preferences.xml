@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PreferenceScreen android:title="@string/pref_mms_settings_title" android:key="pref_key_mms_settings"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <Preference android:title="@string/pref_title_mms_delivery_reports" android:key="pref_key_mms_delivery_reports" android:summary="@string/pref_summary_mms_delivery_reports" />
+    <SwitchPreference android:title="@string/pref_title_mms_delivery_reports" android:key="pref_key_mms_delivery_reports_ss" android:summary="@string/pref_summary_mms_delivery_reports" android:defaultValue="@bool/def_sms_delivery_reports_slot1" />
+    <SwitchPreference android:title="@string/pref_title_mms_delivery_reports" android:key="pref_key_mms_delivery_reports_card1" android:summary="@string/pref_summary_mms_delivery_reports" android:defaultValue="@bool/def_sms_delivery_reports_slot1" />
+    <SwitchPreference android:title="@string/pref_title_mms_delivery_reports" android:key="pref_key_mms_delivery_reports_card2" android:summary="@string/pref_summary_mms_delivery_reports" android:defaultValue="@bool/def_sms_delivery_reports_slot2" />
+    <Preference android:title="@string/pref_title_mms_read_reports" android:key="pref_key_mms_read_reports" android:summary="@string/pref_summary_mms_read_reports" />
+    <SwitchPreference android:title="@string/pref_title_mms_read_reports" android:key="pref_key_mms_read_reports_ss" android:summary="@string/pref_summary_mms_read_reports" android:defaultValue="false" />
+    <SwitchPreference android:title="@string/pref_title_mms_read_reports" android:key="pref_key_mms_read_reports_card1" android:summary="@string/pref_summary_mms_read_reports" android:defaultValue="false" />
+    <SwitchPreference android:title="@string/pref_title_mms_read_reports" android:key="pref_key_mms_read_reports_card2" android:summary="@string/pref_summary_mms_read_reports" android:defaultValue="false" />
+    <SwitchPreference android:title="@string/pref_title_mms_auto_retrieval" android:key="pref_key_mms_auto_retrieval" android:summary="@string/pref_summary_mms_auto_retrieval" android:defaultValue="@bool/def_sms_auto_retrieval" />
+    <SwitchPreference android:layout="?android:preferenceLayoutChild" android:title="@string/pref_title_mms_retrieval_during_roaming" android:key="pref_key_mms_retrieval_during_roaming" android:summary="@string/pref_summary_mms_retrieval_during_roaming" android:dependency="pref_key_mms_auto_retrieval" android:defaultValue="@bool/def_mms_roaming_auto_retrieval" />
+    <Preference android:title="@string/pref_title_mms_save_time" android:key="pref_key_mms_expiry" />
+    <ListPreference android:entries="@array/save_time" android:title="@string/pref_title_mms_save_time" android:key="pref_key_mms_expiry_no_multi" android:defaultValue="@string/default_mms_validity_period" android:dialogTitle="@string/pref_title_mms_save_time" android:entryValues="@array/save_time_values" />
+    <ListPreference android:entries="@array/save_time" android:title="@string/pref_title_mms_save_time" android:key="pref_key_mms_expiry_sim1" android:defaultValue="@string/default_mms_validity_period" android:dialogTitle="@string/pref_title_mms_save_time_slot1" android:entryValues="@array/save_time_values" />
+    <ListPreference android:entries="@array/save_time" android:title="@string/pref_title_mms_save_time" android:key="pref_key_mms_expiry_sim2" android:defaultValue="@string/default_mms_validity_period" android:dialogTitle="@string/pref_title_mms_save_time_slot2" android:entryValues="@array/save_time_values" />
+</PreferenceScreen>

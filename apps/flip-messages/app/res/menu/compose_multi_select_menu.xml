@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:icon="@drawable/forward" android:id="@id/forward" android:title="@string/menu_forward" android:showAsAction="always|withText" />
+    <item android:icon="@drawable/copy" android:id="@id/copy_text" android:title="@string/copy_message_text" android:showAsAction="always|withText" />
+    <item android:icon="@drawable/delete" android:id="@id/delete" android:title="@string/menu_delete_msg" android:showAsAction="always|withText" />
+    <item android:icon="@drawable/more_black" android:id="@id/more" android:title="@string/menu_more" android:showAsAction="always">
+        <menu>
+            <item android:id="@id/lock" android:title="@string/menu_lock" android:showAsAction="withText" />
+            <item android:id="@id/resend" android:title="@string/menu_resend" android:showAsAction="withText" />
+            <item android:id="@id/copy_to_sim" android:title="@string/operation_to_card_memory" android:showAsAction="withText" />
+            <item android:id="@id/detail" android:title="@string/message_detail" android:showAsAction="withText" />
+            <item android:id="@id/report" android:title="@string/view_delivery_report" android:showAsAction="withText" />
+            <item android:id="@id/save_attachment" android:title="@string/copy_to_sdcard" android:showAsAction="withText" />
+        </menu>
+    </item>
+</menu>

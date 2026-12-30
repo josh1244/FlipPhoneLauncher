@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string-array name="empty_subject_strings">
+        <item>sin asunto</item>
+    </string-array>
+    <string-array name="pre_define_message_template">
+        <item>Te llamaré más tarde.</item>
+        <item>Estoy en una conferencia. Te llamaré más tarde.</item>
+        <item>Por favor, llámame más tarde.</item>
+        <item>¿Podrías volver a llamarme?</item>
+        <item>"¿Dónde estás?    "</item>
+        <item>¿Qué estás haciendo?</item>
+        <item>No te preocupes, estoy bien.</item>
+        <item>De camino a casa.</item>
+        <item>Llego enseguida.</item>
+    </string-array>
+    <string-array name="pref_entries_creation_mode">
+        <item>Restringido</item>
+        <item>Advertencia</item>
+        <item>Libre</item>
+    </string-array>
+    <string-array name="select_dialog_items">
+        <item>1 segundo</item>
+        <item>2 segundos</item>
+        <item>3 segundos</item>
+        <item>4 segundos</item>
+        <item>5 segundos</item>
+        <item>6 segundos</item>
+        <item>7 segundos</item>
+        <item>8 segundos</item>
+        <item>9 segundos</item>
+        <item>10 segundos</item>
+        <item>Otro</item>
+    </string-array>
+</resources>

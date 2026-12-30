@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout android:orientation="vertical" android:layout_width="fill_parent" android:layout_height="fill_parent"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <TextView android:textSize="18.0sp" android:textColor="@drawable/option_font_color" android:gravity="center_vertical" android:id="@id/item_always" android:background="@drawable/shape_settings_vibrate" android:paddingLeft="10.0px" android:focusable="true" android:clickable="true" android:layout_width="fill_parent" android:layout_height="47.0px" android:text="@string/item_always" />
+    <View android:background="@color/layout_color" android:layout_width="fill_parent" android:layout_height="1.0px" />
+    <TextView android:textSize="18.0sp" android:textColor="@drawable/option_font_color" android:gravity="center_vertical" android:id="@id/item_when_vibrate" android:background="@drawable/list_item_background0" android:paddingLeft="10.0px" android:focusable="true" android:clickable="true" android:layout_width="fill_parent" android:layout_height="47.0px" android:text="@string/item_when_vibrate" />
+    <View android:background="@color/layout_color" android:layout_width="fill_parent" android:layout_height="1.0px" />
+    <TextView android:textSize="18.0sp" android:textColor="@drawable/option_font_color" android:gravity="center_vertical" android:id="@id/item_never" android:background="@drawable/list_item_background0" android:paddingLeft="10.0px" android:focusable="true" android:clickable="true" android:layout_width="fill_parent" android:layout_height="47.0px" android:text="@string/item_never" />
+    <MenuBar android:id="@id/menu_bar" android:layout_width="fill_parent" android:layout_height="wrap_content" />
+</LinearLayout>

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout android:orientation="vertical" android:id="@id/mms_play_video_pic" android:layout_width="fill_parent" android:layout_height="fill_parent"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <com.android.mms.ui.MMSVideoView android:id="@id/mms_play_video" android:focusable="true" android:focusableInTouchMode="true" android:clickable="true" android:layout_width="fill_parent" android:layout_height="fill_parent" android:scaleType="fitXY" />
+    <ImageView android:id="@id/mms_play_image" android:background="@android:color/black" android:layout_width="fill_parent" android:layout_height="fill_parent" android:scaleType="fitCenter" />
+    <ImageView android:layout_gravity="center" android:id="@id/mms_play_video_button" android:visibility="gone" android:layout_width="wrap_content" android:layout_height="wrap_content" android:src="@drawable/video_play" />
+    <RelativeLayout android:layout_gravity="bottom" android:id="@id/video_controller_layout" android:background="@color/progress_background" android:visibility="gone" android:layout_width="fill_parent" android:layout_height="50.0dip" android:alpha="0.6">
+        <TextView android:textSize="14.0sp" android:textColor="@color/video_timer_font_color" android:id="@id/cur_play_time" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginLeft="26.0dip" android:layout_marginRight="16.0dip" android:layout_alignParentLeft="true" android:layout_centerVertical="true" android:fontFamily="sans-serif" />
+        <com.android.mms.ui.VideoProgressBar android:id="@id/video_progress" android:layout_width="222.0dip" android:layout_height="50.0dip" android:layout_toRightOf="@id/cur_play_time" />
+        <TextView android:textSize="14.0sp" android:textColor="@color/video_timer_font_color" android:id="@id/video_duration" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginLeft="16.0dip" android:layout_toRightOf="@id/video_progress" android:layout_alignParentRight="true" android:layout_centerVertical="true" android:fontFamily="sans-serif" />
+    </RelativeLayout>
+</FrameLayout>

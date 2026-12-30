@@ -1,0 +1,284 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.android.mms" platformBuildVersionCode="27" platformBuildVersionName="8.1.0">
+    <original-package android:name="com.android.mms"/>
+    <uses-permission android:name="android.permission.WRITE_SETTINGS"/>
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
+    <uses-permission android:name="android.permission.CALL_PHONE"/>
+    <uses-permission android:name="android.permission.READ_CONTACTS"/>
+    <uses-permission android:name="android.permission.WRITE_CONTACTS"/>
+    <uses-permission android:name="android.permission.READ_PROFILE"/>
+    <uses-permission android:name="android.permission.RECEIVE_SMS"/>
+    <uses-permission android:name="android.permission.RECEIVE_MMS"/>
+    <uses-permission android:name="android.permission.SEND_SMS"/>
+    <uses-permission android:name="android.permission.VIBRATE"/>
+    <uses-permission android:name="android.permission.INTERNET"/>
+    <uses-permission android:name="android.permission.READ_SMS"/>
+    <uses-permission android:name="android.permission.WRITE_SMS"/>
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>
+    <uses-permission android:name="android.permission.CHANGE_NETWORK_STATE"/>
+    <uses-permission android:name="android.permission.READ_PHONE_STATE"/>
+    <uses-permission android:name="android.permission.WAKE_LOCK"/>
+    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE"/>
+    <uses-permission android:name="android.permission.INSTALL_DRM"/>
+    <uses-permission android:name="android.permission.WRITE_APN_SETTINGS"/>
+    <uses-permission android:name="com.android.browser.permission.READ_HISTORY_BOOKMARKS"/>
+    <uses-permission android:name="com.android.browser.permission.WRITE_HISTORY_BOOKMARKS"/>
+    <uses-permission android:name="com.qualcomm.permission.USE_PHONE_SERVICE"/>
+    <uses-permission android:name="android.permission.GET_TASKS"/>
+    <uses-permission android:name="android.permission.RECEIVE_WAP_PUSH"/>
+    <uses-permission android:name="android.permission.MANAGE_DOCUMENTS"/>
+    <uses-permission android:name="android.permission.READ_PRIVILEGED_PHONE_STATE"/>
+    <uses-permission android:name="org.codeaurora.omacp.permission.SHOW_CONFIGURATION_MESSAGE"/>
+    <uses-permission android:name="android.permission.ACCESS_WIFI_STATE"/>
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>
+    <application android:TCTTheme="true" android:allowTaskReparenting="true" android:backupAgent="QTIBackupAgent" android:icon="@mipmap/ic_launcher_smsmms" android:label="@string/app_label" android:name="com.android.mms.MmsApp" android:supportsRtl="true" android:taskAffinity="android.task.mms">
+        <uses-library android:name="com.qrd.wappush" android:required="false"/>
+        <service android:exported="false" android:name="com.android.mms.transaction.TransactionService"/>
+        <service android:exported="false" android:name="com.android.mms.transaction.SmsReceiverService"/>
+        <activity android:configChanges="keyboardHidden|orientation|screenSize" android:label="@string/app_label" android:launchMode="singleTop" android:name="com.android.mms.ui.ConversationList" android:theme="@style/NoActionBar">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <category android:name="android.intent.category.APP_MESSAGING"/>
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <data android:mimeType="vnd.android.cursor.dir/mms"/>
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <data android:mimeType="vnd.android-dir/mms-sms"/>
+            </intent-filter>
+        </activity>
+        <activity android:configChanges="keyboardHidden|orientation|screenSize" android:launchMode="singleTop" android:name="com.android.mms.ui.NotificationConversationList" android:theme="@style/MmsNewStyleTheme" android:uiOptions="splitActionBarWhenNarrow"/>
+        <activity android:configChanges="keyboardHidden|orientation|screenSize" android:label="@string/download_mms" android:launchMode="singleTop" android:name="com.android.mms.ui.MmsNotificationMessageManagementActivity" android:theme="@style/MmsHoloTheme"/>
+        <activity android:configChanges="keyboardHidden|orientation|screenSize" android:label="@string/app_label" android:launchMode="singleTop" android:name="com.android.mms.ui.MailBoxMessageList" android:theme="@style/MmsHoloTheme" android:uiOptions="splitActionBarWhenNarrow">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+            </intent-filter>
+        </activity>
+        <activity android:configChanges="keyboardHidden|orientation|screenSize" android:label="@string/message_detail" android:launchMode="singleTop" android:name="com.android.mms.ui.MailBoxMessageContent" android:theme="@style/MmsHoloTheme"/>
+        <activity android:name="com.android.mms.ui.SelectableCopyActivity" android:theme="@style/SelectableCopyTheme"/>
+        <activity android:configChanges="keyboardHidden|orientation|screenSize" android:launchMode="singleTop" android:name="com.android.mms.ui.ComposeMessageActivity" android:parentActivityName="com.android.mms.ui.ConversationList" android:theme="@style/NoActionBar" android:windowSoftInputMode="adjustResize|stateHidden">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <data android:mimeType="vnd.android-dir/mms-sms"/>
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW"/>
+                <action android:name="android.intent.action.SENDTO"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <category android:name="android.intent.category.BROWSABLE"/>
+                <data android:scheme="sms"/>
+                <data android:scheme="smsto"/>
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW"/>
+                <action android:name="android.intent.action.SENDTO"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <category android:name="android.intent.category.BROWSABLE"/>
+                <data android:scheme="mms"/>
+                <data android:scheme="mmsto"/>
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.SEND"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <data android:mimeType="image/*"/>
+                <data android:mimeType="audio/*"/>
+                <data android:mimeType="video/*"/>
+                <data android:mimeType="text/x-vcard"/>
+                <data android:mimeType="text/x-vCard"/>
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.SEND"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <data android:mimeType="text/plain"/>
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.SEND_MULTIPLE"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <data android:mimeType="image/*"/>
+                <data android:mimeType="audio/*"/>
+                <data android:mimeType="video/*"/>
+                <data android:mimeType="text/x-vcard"/>
+                <data android:mimeType="text/x-vCard"/>
+            </intent-filter>
+        </activity>
+        <activity-alias android:configChanges="keyboardHidden|orientation|screenSize" android:name="com.android.mms.ui.ForwardMessageActivity" android:targetActivity="com.android.mms.ui.ComposeMessageActivity" android:theme="@style/MmsHoloTheme" android:windowSoftInputMode="stateHidden"/>
+        <activity android:configChanges="keyboardHidden|orientation|screenSize" android:exported="false" android:launchMode="singleTop" android:name="com.android.mms.ui.ComposeMessageActivityNoLockScreen" android:theme="@style/MmsHoloTheme" android:windowSoftInputMode="stateHidden"/>
+        <activity android:label="@string/delivery_report_activity" android:name="com.android.mms.ui.DeliveryReportActivity" android:theme="@android:style/Theme.Dialog"/>
+        <activity android:excludeFromRecents="true" android:label="@string/storage_limits_activity" android:name="com.android.mms.ui.WarnOfStorageLimitsActivity" android:theme="@android:style/Theme.Dialog"/>
+        <activity android:label="@string/change_duration_activity" android:name="com.android.mms.ui.EditSlideDurationActivity" android:theme="@android:style/Theme.Dialog"/>
+        <activity android:label="@string/edit_slideshow_activity" android:name="com.android.mms.ui.SlideshowEditActivity" android:theme="@style/MmsHoloTheme"/>
+        <activity android:label="@string/recipient_list_activity" android:name="com.android.mms.ui.RecipientListActivity" android:theme="@style/MmsHoloTheme"/>
+        <activity android:label="@string/edit_slide_activity" android:name="com.android.mms.ui.SlideEditorActivity" android:theme="@style/MmsHoloTheme" android:windowSoftInputMode="adjustResize"/>
+        <activity android:configChanges="keyboardHidden|orientation|screenSize" android:label="@string/slideshow_activity" android:name="com.android.mms.ui.SlideshowActivity" android:noHistory="true" android:theme="@style/MmsHoloTheme"/>
+        <activity android:configChanges="keyboardHidden|orientation|screenSize" android:label="@string/slideshow_activity" android:name="com.android.mms.ui.MobilePaperShowActivity" android:theme="@style/MmsHoloTheme"/>
+        <activity android:configChanges="keyboardHidden|orientation|screenSize" android:excludeFromRecents="true" android:label="@string/class_0_message_activity" android:launchMode="singleTask" android:name="com.android.mms.ui.ClassZeroActivity" android:theme="@android:style/Theme.Translucent"/>
+        <activity android:configChanges="keyboardHidden|orientation|screenSize" android:label="@string/preferences_title" android:launchMode="singleTop" android:name="com.android.mms.ui.MessagingPreferenceActivity" android:theme="@style/MmsSettingStyleTheme0"/>
+        <activity android:configChanges="keyboardHidden|orientation|screenSize" android:label="@string/pick_notification_tone_label" android:launchMode="singleTop" android:name="com.android.mms.ui.GFlipRingtonePickerActivity" android:theme="@style/MmsSettingStyleTheme0"/>
+        <activity android:label="@string/signature_edit_lable" android:name="com.android.mms.ui.MessagingAutoSignatureActivity" android:theme="@style/MmsSettingStyleTheme0"/>
+        <activity android:label="@string/pref_title_auto_delete" android:name="com.android.mms.ui.MessagingDeleteOldActivity" android:theme="@style/MmsSettingStyleTheme0"/>
+        <activity android:label="@string/pref_settings_read_receipt_title" android:name="com.android.mms.ui.SendReadReceiptsActivity" android:theme="@style/MmsSettingStyleTheme0"/>
+        <activity android:label="@string/pref_settings_request_receipt_title" android:name="com.android.mms.ui.RequestReceiptActivity" android:theme="@style/MmsSettingStyleTheme0"/>
+        <activity android:label="@string/pref_title_mms_auto_retrieval" android:name="com.android.mms.ui.AutoRetrieveActivity" android:theme="@style/MmsSettingStyleTheme0"/>
+        <activity android:label="@string/pref_title_mms_group_mms" android:name="com.android.mms.ui.GroupMmsActivity" android:theme="@style/MmsSettingStyleTheme0"/>
+        <activity android:label="@string/pref_title_mms_retrieval_during_roaming" android:name="com.android.mms.ui.RoamingAutoRetrieveActivity" android:theme="@style/MmsSettingStyleTheme0"/>
+        <activity android:configChanges="keyboardHidden|orientation|screenSize" android:label="@string/pref_sms_settings_title" android:name="com.android.mms.ui.SmsPreferenceActivity" android:theme="@style/MmsSettingStyleTheme"/>
+        <activity android:configChanges="keyboardHidden|orientation|screenSize" android:label="@string/pref_mms_settings_title" android:name="com.android.mms.ui.MmsPreferenceActivity" android:theme="@style/MmsSettingStyleTheme"/>
+        <activity android:configChanges="keyboardHidden|orientation|screenSize" android:label="@string/pref_mms_settings_title" android:name="com.android.mms.ui.MessagingReportsPreferenceActivity" android:theme="@style/MmsSettingStyleTheme"/>
+        <activity android:configChanges="keyboardHidden|orientation|screenSize" android:label="@string/pref_mms_settings_title" android:name="com.android.mms.ui.ManageSimSMSPreferenceActivity" android:theme="@style/MmsSettingStyleTheme"/>
+        <activity android:configChanges="keyboardHidden|orientation|screenSize" android:label="@string/pref_mms_settings_title" android:name="com.android.mms.ui.MessagingExpiryPreferenceActivity" android:theme="@style/MmsSettingStyleTheme"/>
+        <activity android:configChanges="keyboardHidden|orientation|screenSize" android:label="@string/pref_mms_settings_title" android:name="com.android.mms.ui.SMSCPreferenceActivity" android:theme="@style/MmsSettingStyleTheme"/>
+        <activity android:configChanges="keyboardHidden|orientation|screenSize" android:label="@string/pref_sms_settings_title" android:name="com.android.mms.ui.SMSPreferStoragePreferenceActivity" android:theme="@style/MmsSettingStyleTheme"/>
+        <activity android:excludeFromRecents="true" android:label="@string/message_options" android:name="com.android.mms.ui.WwwContextMenuActivity" android:theme="@android:style/Theme.Holo.Light.Dialog">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <category android:name="android.intent.category.BROWSABLE"/>
+            </intent-filter>
+        </activity>
+        <receiver android:name="com.android.mms.transaction.PushReceiver" android:permission="android.permission.BROADCAST_WAP_PUSH">
+            <intent-filter>
+                <action android:name="android.provider.Telephony.WAP_PUSH_DELIVER"/>
+                <data android:mimeType="application/vnd.wap.mms-message"/>
+                <data android:mimeType="application/vnd.wap.sic"/>
+                <data android:mimeType="application/vnd.wap.slc"/>
+            </intent-filter>
+        </receiver>
+        <receiver android:name="com.android.mms.transaction.MmsSystemEventReceiver">
+            <intent-filter>
+                <action android:name="android.intent.action.CONTENT_CHANGED"/>
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.net.conn.CONNECTIVITY_CHANGE"/>
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED"/>
+            </intent-filter>
+            <intent-filter>
+                <action android:name="org.codeaurora.intent.action.ACTION_SUBSCRIPTION_SET_UICC_RESULT"/>
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.AIRPLANE_MODE"/>
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.SIM_STATE_CHANGED"/>
+            </intent-filter>
+        </receiver>
+        <activity android:configChanges="keyboardHidden|orientation|screenSize" android:label="@string/sim_manage_messages_title" android:launchMode="singleTop" android:name="com.android.mms.ui.ManageSimMessages" android:theme="@style/MmsNewStyleTheme">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW"/>
+            </intent-filter>
+        </activity>
+        <receiver android:name="com.android.mms.transaction.PrivilegedSmsReceiver" android:permission="android.permission.BROADCAST_SMS">
+            <intent-filter>
+                <action android:name="android.provider.Telephony.SMS_DELIVER"/>
+            </intent-filter>
+        </receiver>
+        <receiver android:name="com.android.mms.transaction.PrivilegedCbReceiver" android:permission="android.permission.RECEIVE_EMERGENCY_BROADCAST">
+            <intent-filter>
+                <action android:name="android.cellbroadcastreceiver.CB_AREA_INFO_RECEIVED"/>
+            </intent-filter>
+        </receiver>
+        <receiver android:name="com.android.mms.transaction.SmsReceiver" android:permission="android.permission.SEND_SMS">
+            <intent-filter>
+                <action android:name="com.android.mms.transaction.MESSAGE_SENT"/>
+                <data android:scheme="content"/>
+            </intent-filter>
+            <intent-filter>
+                <action android:name="com.android.mms.transaction.SEND_MESSAGE"/>
+            </intent-filter>
+        </receiver>
+        <receiver android:name="com.android.mms.transaction.MessageStatusReceiver">
+            <intent-filter>
+                <action android:name="com.android.mms.transaction.MessageStatusReceiver.MESSAGE_STATUS_RECEIVED"/>
+            </intent-filter>
+        </receiver>
+        <service android:name="com.android.mms.transaction.MessageStatusService"/>
+        <receiver android:name="com.android.mms.transaction.SimFullReceiver">
+            <intent-filter>
+                <action android:name="android.provider.Telephony.SIM_FULL"/>
+            </intent-filter>
+        </receiver>
+        <receiver android:name="com.android.mms.transaction.SmsRejectedReceiver">
+            <intent-filter>
+                <action android:name="android.provider.Telephony.SMS_REJECTED"/>
+            </intent-filter>
+        </receiver>
+        <activity android:name="com.android.mms.ui.ConfirmRateLimitActivity" android:theme="@android:style/Theme.Dialog">
+            <intent-filter>
+                <action android:name="com.android.mms.RATE_LIMIT_SURPASSED"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+            </intent-filter>
+        </activity>
+        <activity android:configChanges="orientation|screenSize" android:label="@string/message_template_title" android:launchMode="singleTop" android:name="com.android.mms.ui.MessageTemplate" android:theme="@style/MmsSettingStyleTheme"/>
+        <activity android:configChanges="keyboardHidden|orientation|screenSize" android:label="@string/search_title" android:name="com.android.mms.ui.SearchActivityExtend" android:theme="@style/MmsHoloTheme"/>
+        <activity android:configChanges="keyboardHidden|orientation|screenSize" android:label="@string/search" android:name="com.android.mms.ui.SearchActivity" android:theme="@style/MmsHoloTheme">
+            <intent-filter>
+                <action android:name="android.intent.action.SEARCH"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+            </intent-filter>
+            <meta-data android:name="android.app.searchable" android:resource="@xml/searchable"/>
+        </activity>
+        <activity android:configChanges="orientation|screenSize" android:name="com.android.mms.ui.MultiPickContactGroups">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+            </intent-filter>
+        </activity>
+        <meta-data android:name="android.app.default_searchable" android:value=".ui.SearchActivity"/>
+        <provider android:authorities="com.ham.flipmessages.SuggestionsProvider" android:exported="true" android:name="com.android.mms.SuggestionsProvider" android:readPermission="android.permission.READ_SMS">
+            <path-permission android:pathPrefix="/search_suggest_query" android:readPermission="android.permission.GLOBAL_SEARCH"/>
+            <path-permission android:pathPrefix="/search_suggest_shortcut" android:readPermission="android.permission.GLOBAL_SEARCH"/>
+        </provider>
+        <service android:exported="true" android:name="com.android.mms.ui.NoConfirmationSendService" android:permission="android.permission.SEND_RESPOND_VIA_MESSAGE">
+            <intent-filter>
+                <action android:name="android.intent.action.RESPOND_VIA_MESSAGE"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <data android:scheme="sms"/>
+                <data android:scheme="smsto"/>
+            </intent-filter>
+        </service>
+        <provider android:authorities="com.ham.flipmessages.temp_file" android:exported="true" android:multiprocess="true" android:name="com.android.mms.TempFileProvider"/>
+        <activity android:name="com.android.mms.ui.MiniPreferenceActivity">
+            <intent-filter>
+                <action android:name="com.android.mms.intent.action.MESSAGING_APP_NOTIFICATIONS"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+            </intent-filter>
+        </activity>
+        <activity android:configChanges="keyboardHidden|orientation|screenSize" android:name="com.android.mms.ui.MultiPickContactsActivity" android:windowSoftInputMode="adjustResize|stateHidden"/>
+        <provider android:authorities="com.ham.flipmessages.MessageTemplateProvider" android:name="com.android.mms.MessageTemplateProvider"/>
+        <activity android:enabled="@bool/enablePlugger" android:icon="@drawable/icon_of_plugger" android:label="@string/plugger" android:name="com.android.mms.transaction.MmsNoConfirmationSendActivity">
+            <intent-filter android:priority="@string/plugger_priority">
+                <action android:name="android.intent.action.SEND"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <data android:mimeType="image/*"/>
+                <data android:mimeType="video/*"/>
+                <data android:mimeType="vnd.android/mms"/>
+            </intent-filter>
+        </activity>
+        <activity android:name="com.android.mms.ui.PlayVideoOrPicActivity" android:screenOrientation="portrait" android:theme="@style/MmsNewStyleTheme"/>
+        <service android:name="com.android.mms.transaction.MmsNoConfirmationSendService">
+            <intent-filter>
+                <action android:name="com.android.mms.transaction.MmsNoConfirmationSendService"/>
+            </intent-filter>
+        </service>
+        <receiver android:name="com.android.mms.ui.NotificationActionHandleReceiver">
+            <intent-filter>
+                <action android:name="org.codeaurora.intent.action.MARK_AS_READ"/>
+                <action android:name="org.codeaurora.intent.action.DOWNLOAD"/>
+            </intent-filter>
+        </receiver>
+        <activity android:configChanges="orientation|screenSize" android:excludeFromRecents="true" android:exported="true" android:launchMode="singleTop" android:name="com.android.mms.ui.NotificationQuickReplyActivity" android:taskAffinity="" android:theme="@style/QuickReplyTheme"/>
+        <activity android:configChanges="keyboardHidden|orientation|screenSize" android:name="com.android.mms.ui.PermissionGuardActivity" android:screenOrientation="portrait"/>
+        <activity android:name="com.android.mms.ui.SearchConversationActivity" android:theme="@style/MmsHoloTheme"/>
+        <activity android:name="com.android.mms.ui.ViewMessageActivity" android:theme="@style/MmsHoloTheme"/>
+        <activity android:label="@string/message_report_title" android:name="com.android.mms.ui.MessageReportActivity" android:theme="@style/MmsHoloTheme"/>
+    </application>
+</manifest>

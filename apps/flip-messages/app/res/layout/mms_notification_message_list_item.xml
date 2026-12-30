@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<com.android.mms.ui.MmsNotificationListItem android:orientation="vertical" android:descendantFocusability="blocksDescendants" android:layout_width="fill_parent" android:layout_height="wrap_content"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:progress="http://schemas.android.com/apk/res-auto">
+    <LinearLayout android:background="@drawable/recyclerview_item_background" android:duplicateParentState="true" android:layout_width="fill_parent" android:layout_height="wrap_content">
+        <LinearLayout android:orientation="vertical" android:background="@drawable/msg_incoming_mask" android:paddingTop="8.0px" android:paddingBottom="10.0px" android:layout_width="fill_parent" android:layout_height="wrap_content" android:layout_marginLeft="4.0px" android:layout_marginTop="6.0px" android:layout_marginRight="16.0px" android:layout_marginBottom="5.0px">
+            <TextView android:textSize="16.0sp" android:textColor="@color/black" android:id="@id/content" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginLeft="10.0dip" android:fontFamily="sans-serif" />
+            <com.android.mms.util.MaterialProgressBar android:id="@id/progressbar" android:visibility="gone" android:layout_width="180.0px" android:layout_height="3.0px" android:layout_marginLeft="10.0dip" android:indeterminate="true" progress:progressColour="@color/hasfocus_color" progress:backgroundColour="@color/hasfocus_font_color" progress:duration="2000" />
+            <TextView android:textSize="10.0sp" android:textColor="@color/black" android:id="@id/download" android:visibility="gone" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginLeft="10.0dip" android:layout_marginTop="4.0px" android:fontFamily="sans-serif" />
+        </LinearLayout>
+    </LinearLayout>
+    <LinearLayout android:orientation="horizontal" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginLeft="10.0px">
+        <TextView android:textSize="10.0px" android:textColor="@color/black" android:id="@id/time" android:layout_width="wrap_content" android:layout_height="wrap_content" android:singleLine="true" android:fontFamily="sans-serif" android:paddingEnd="3.0dip" />
+    </LinearLayout>
+</com.android.mms.ui.MmsNotificationListItem>

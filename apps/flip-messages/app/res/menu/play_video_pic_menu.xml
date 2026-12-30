@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:icon="@drawable/mms_share" android:id="@id/video_pic_menu_share" android:title="@string/mms_share_title" android:showAsAction="ifRoom" />
+    <item android:icon="@drawable/mms_save" android:id="@id/video_pic_menu_save" android:title="@string/mms_save_title" android:showAsAction="ifRoom" />
+</menu>

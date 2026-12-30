@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<mms_config version="4">
+    <int name="maxMessageSize">1258291</int>
+    <int name="maxImageHeight">1200</int>
+    <int name="maxImageWidth">1600</int>
+    <bool name="enabledTransID">true</bool>
+    <string name="uaProfUrl">http://uaprof.vtext.com/tct/tct4051s/tct4051s.xml</string>
+    <string name="userAgent">tct4051s</string>
+    <string name="emailGatewayNumber">6245</string>
+    <int name="smsToMmsTextThreshold">7</int>
+    <bool name="enableGroupMms">true</bool>
+</mms_config>

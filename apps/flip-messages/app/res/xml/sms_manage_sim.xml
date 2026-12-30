@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PreferenceScreen android:title="@string/pref_title_manage_sim_messages" android:key="pref_key_sms_manage_sim"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <Preference android:title="@string/settings_pre_sim1" android:key="pref_key_manage_sim_messages_slot1" />
+    <Preference android:title="@string/settings_pre_sim2" android:key="pref_key_manage_sim_messages_slot2" />
+</PreferenceScreen>

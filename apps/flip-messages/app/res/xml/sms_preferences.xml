@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PreferenceScreen android:title="@string/pref_sms_settings_title" android:key="pref_key_sms_settings"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <ListPreference android:entries="@array/entries_sms_store" android:title="@string/pref_title_sms_store" android:key="pref_key_sms_store_single" android:defaultValue="@string/def_sms_store_value" android:dialogTitle="@string/pref_title_sms_store" android:entryValues="@array/entries_sms_store_value" />
+    <Preference android:title="@string/pref_title_sms_store" android:key="pref_key_sms_store_dual" />
+    <ListPreference android:entries="@array/entries_sms_store" android:title="@string/pref_title_sms_store" android:key="pref_key_sms_store_card1" android:defaultValue="@string/def_sms_store_card1_value" android:dialogTitle="@string/pref_title_sms_store" android:entryValues="@array/entries_sms_store_value" />
+    <ListPreference android:entries="@array/entries_sms_store" android:title="@string/pref_title_sms_store" android:key="pref_key_sms_store_card2" android:defaultValue="@string/def_sms_store_card2_value" android:dialogTitle="@string/pref_title_sms_store" android:entryValues="@array/entries_sms_store_value" />
+    <Preference android:title="@string/pref_title_sms_delivery_reports" android:key="pref_key_sms_delivery_reports" android:summary="@string/pref_summary_sms_delivery_reports" />
+    <SwitchPreference android:title="@string/pref_title_sms_delivery_reports" android:key="pref_key_sms_delivery_reports_no_multi" android:summary="@string/pref_summary_sms_delivery_reports" android:defaultValue="@bool/def_sms_delivery_reports" />
+    <SwitchPreference android:title="@string/pref_title_sms_delivery_reports" android:key="pref_key_sms_delivery_reports_sim1" android:summary="@string/pref_summary_sms_delivery_reports" android:defaultValue="@bool/def_sms_delivery_reports_slot1" />
+    <SwitchPreference android:title="@string/pref_title_sms_delivery_reports" android:key="pref_key_sms_delivery_reports_sim2" android:summary="@string/pref_summary_sms_delivery_reports" android:defaultValue="@bool/def_sms_delivery_reports_slot2" />
+    <Preference android:title="@string/pref_title_message_template" android:key="pref_key_message_template" android:summary="@string/pref_summary_message_template" />
+    <SwitchPreference android:title="@string/pref_title_enable_signature" android:key="pref_key_enable_signature" android:summaryOn="@string/pref_summary_enable_signature" android:summaryOff="@string/pref_summary_disable_signature" />
+    <EditTextPreference android:maxLength="64" android:title="@string/pref_title_edit_signature" android:key="pref_key_edit_signature" />
+    <Preference android:title="@string/pref_title_manage_sim_messages" android:key="pref_key_manage_sim_messages" />
+    <Preference android:title="@string/pref_title_manage_sim_messages" android:key="pref_key_manage_sim_messages_no_multi" />
+    <Preference android:title="@string/pref_title_manage_sim_messages" android:key="pref_key_manage_sim_messages_slot1" />
+    <Preference android:title="@string/pref_title_manage_sim_messages" android:key="pref_key_manage_sim_messages_slot2" />
+    <Preference android:title="@string/pref_title_sms_validity_period" android:key="pref_key_sms_validity_period" />
+    <ListPreference android:entries="@array/entries_sms_validity_period" android:title="@string/pref_title_sms_validity_period" android:key="pref_key_sms_validity_period_no_multi" android:defaultValue="@string/default_sms_validity_period" android:dialogTitle="@string/pref_title_sms_validity_period" android:entryValues="@array/entries_sms_validity_period_value" />
+    <ListPreference android:entries="@array/entries_sms_validity_period" android:title="@string/pref_title_sms_validity_period" android:key="pref_key_sms_validity_period_sim1" android:defaultValue="@string/default_sms_validity_period" android:dialogTitle="@string/pref_title_sms_validity_period" android:entryValues="@array/entries_sms_validity_period_value" />
+    <ListPreference android:entries="@array/entries_sms_validity_period" android:title="@string/pref_title_sms_validity_period" android:key="pref_key_sms_validity_period_sim2" android:defaultValue="@string/default_sms_validity_period" android:dialogTitle="@string/pref_title_sms_validity_period" android:entryValues="@array/entries_sms_validity_period_value" />
+    <Preference android:title="@string/pref_title_center_number" android:key="pref_key_sms_center_number_no_multi" />
+    <Preference android:title="@string/pref_title_center_number" android:key="pref_key_sms_center_number" />
+    <Preference android:key="0" />
+    <Preference android:key="1" />
+    <ListPreference android:entries="@array/entries_cdma_priority" android:title="@string/pref_title_cdma_priority" android:key="pref_key_sms_cdma_priority" android:summary="@string/pref_summary_cdma_priority" android:defaultValue="@string/default_cdma_priority" android:dialogTitle="@string/prefDialogTitle_cdma_priority" android:entryValues="@array/values_cdma_priority" />
+    <SwitchPreference android:title="@string/pref_title_wap_push_enabled" android:key="pref_key_enable_wap_push" android:summary="@string/pref_summary_wap_push_enabled" android:defaultValue="@bool/def_wap_push_enabled" />
+</PreferenceScreen>

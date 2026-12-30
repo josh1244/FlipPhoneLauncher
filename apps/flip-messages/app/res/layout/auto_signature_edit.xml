@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout android:orientation="vertical" android:layout_width="fill_parent" android:layout_height="fill_parent"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <TextView android:textSize="18.0sp" android:textColor="@color/black" android:gravity="center_vertical" android:id="@id/signature_summary" android:layout_width="fill_parent" android:layout_height="wrap_content" android:layout_margin="10.0px" android:text="@string/signature_edit_summary" android:fontFamily="Roboto Medium" />
+    <EditText android:scrollbarThumbVertical="@drawable/listview_scrollbar_img" android:scrollbarTrackVertical="@drawable/listview_track_img" android:scrollbarStyle="insideInset" android:textSize="16.0sp" android:gravity="top" android:id="@id/signature_edit" android:background="@drawable/shape_textarea" android:paddingLeft="10.0px" android:paddingTop="2.0px" android:paddingRight="2.0px" android:paddingBottom="2.0px" android:scrollbars="vertical" android:layout_width="fill_parent" android:layout_height="10.0px" android:layout_margin="10.0px" android:maxLength="64" android:layout_weight="1.0" android:fontFamily="Roboto Regular" />
+    <LinearLayout android:gravity="bottom" android:orientation="vertical" android:layout_width="fill_parent" android:layout_height="0.0dip" android:layout_weight="1.0">
+        <MenuBar android:id="@id/menu_bar" android:layout_width="fill_parent" android:layout_height="wrap_content" />
+    </LinearLayout>
+</LinearLayout>

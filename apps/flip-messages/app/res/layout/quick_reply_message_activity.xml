@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout android:layout_width="fill_parent" android:layout_height="fill_parent"
+  xmlns:android="http://schemas.android.com/apk/res/android">
+    <ImageButton android:id="@id/back_arrow" android:background="@android:color/transparent" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="@dimen/quick_reply_back_arrow_margin_top" android:src="@drawable/quick_reply_back" android:layout_marginStart="@dimen/quick_reply_back_arrow_margin_start" />
+    <LinearLayout android:orientation="vertical" android:paddingLeft="@dimen/quick_reply_activity_padding_left" android:paddingTop="@dimen/quick_reply_activity_padding_top" android:paddingRight="@dimen/quick_reply_activity_padding_left" android:layout_width="wrap_content" android:layout_height="wrap_content">
+        <TextView android:textColor="?android:textColorTertiary" android:gravity="start" android:id="@id/reply_to_text" android:layout_width="fill_parent" android:layout_height="wrap_content" />
+        <LinearLayout android:orientation="horizontal" android:layout_width="fill_parent" android:layout_height="wrap_content" android:layout_marginTop="@dimen/quick_reply_text_editor_margin" android:layout_marginBottom="@dimen/quick_reply_text_editor_margin">
+            <EditText android:textSize="16.0sp" android:textColor="@color/embedded_text_color" android:textColorHint="@color/embedded_text_color" android:layout_gravity="center" android:id="@id/embedded_text_editor" android:background="@drawable/input_bg" android:paddingLeft="12.0dip" android:paddingRight="12.0dip" android:nextFocusRight="@id/send_button" android:layout_width="0.0dip" android:layout_height="wrap_content" android:minHeight="@dimen/input_text_height" android:hint="@string/type_to_compose_text_enter_to_send" android:maxLines="3" android:capitalize="sentences" android:autoText="true" android:layout_weight="1.0" android:inputType="textAutoCorrect|textCapSentences|textMultiLine|textShortMessage" android:imeOptions="actionSend|flagNoEnterAction" />
+            <ImageButton android:id="@id/send_button" android:background="@color/input_bar" android:layout_width="42.0dip" android:layout_height="42.0dip" android:drawablePadding="0.0dip" android:contentDescription="@string/send" android:layout_marginStart="0.0dip" style="?android:attr/borderlessButtonStyle" />
+        </LinearLayout>
+        <LinearLayout android:orientation="horizontal" android:id="@id/view_message" android:layout_width="fill_parent" android:layout_height="wrap_content">
+            <ImageView android:id="@id/view_message_icon" android:layout_width="wrap_content" android:layout_height="fill_parent" android:src="@drawable/notification_view_message" />
+            <TextView android:textColor="?android:textColorTertiary" android:gravity="center" android:id="@id/view_message_text" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/notification_view_message_text" android:layout_marginStart="@dimen/quick_reply_view_message_margin_start" />
+        </LinearLayout>
+    </LinearLayout>
+</FrameLayout>
