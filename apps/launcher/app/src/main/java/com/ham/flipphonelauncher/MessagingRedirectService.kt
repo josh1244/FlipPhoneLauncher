@@ -7,7 +7,7 @@ import android.view.accessibility.AccessibilityEvent
 
 // The hardware messaging key hard-launches the stock com.android.mms (system_server, explicit
 // component), so a keylayout remap would need root. This reacts to that window appearing and swaps
-// in the Basic Phones messaging app. Camera is handled by the system default app, so it isn't here.
+// in Flip Messages. Camera is handled by the system default app, so it isn't here.
 class MessagingRedirectService : AccessibilityService() {
     private var lastRedirect = 0L
 
@@ -21,7 +21,7 @@ class MessagingRedirectService : AccessibilityService() {
 
         val intent = packageManager.getLaunchIntentForPackage(target) ?: return
         intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
-        // Pop the stock app while it is still foreground, then bring up the Basic Phones app.
+        // Pop the stock app while it is still foreground, then bring up the replacement.
         performGlobalAction(GLOBAL_ACTION_BACK)
         startActivity(intent)
     }
@@ -29,7 +29,7 @@ class MessagingRedirectService : AccessibilityService() {
     override fun onInterrupt() {}
 
     companion object {
-        // Reverted: Basic Messaging removed, so no redirect; the stock com.android.mms runs as-is.
-        private val REDIRECTS = emptyMap<String, String>()
+        // Stock package -> replacement package.
+        private val REDIRECTS = mapOf("com.android.mms" to "com.ham.flipmessages")
     }
 }

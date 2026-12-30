@@ -17,11 +17,11 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.withContext
 
 object AppMenuStorage {
-    // Reverted: the Basic Phones apps were removed from this phone, so the launcher no longer hides
-    // or remaps the stock OEM apps. These stay defined (empty) so the load path is unchanged.
-    private val HIDDEN_OEM_PACKAGES = emptySet<String>()
-    private val OEM_TO_BASIC = emptyMap<String, String>()
-    private val BASIC_DISPLAY = emptyMap<String, Pair<String, String>>()
+    private const val STOCK_MESSAGES = "com.android.mms/com.android.mms.ui.ConversationList"
+    private const val FLIP_MESSAGES = "com.ham.flipmessages/com.android.mms.ui.ConversationList"
+    // OEM app -> its replacement, which takes the OEM app's place, label and icon when installed.
+    private val OEM_REPLACEMENTS = mapOf(STOCK_MESSAGES to FLIP_MESSAGES)
+    private val REPLACEMENT_LABELS = mapOf(FLIP_MESSAGES to "Messages")
 
     // Holds the full list of folders in memory (including hidden apps, so saves stay complete).
     // Volatile: assigned on a background thread in loadApplications, read on the main thread; the
@@ -184,22 +184,24 @@ object AppMenuStorage {
         val pm = context.packageManager
         val mainIntent = android.content.Intent(android.content.Intent.ACTION_MAIN, null)
         mainIntent.addCategory(android.content.Intent.CATEGORY_LAUNCHER)
-        val appInfos = pm.queryIntentActivities(mainIntent, 0)
-            // Hide the OEM messaging/camera apps; the Basic Phones apps supersede them here.
-            .filter { it.activityInfo.packageName !in HIDDEN_OEM_PACKAGES }
+        val allInfos = pm.queryIntentActivities(mainIntent, 0)
+        val installedKeys = allInfos.map { it.activityInfo.packageName + "/" + it.activityInfo.name }.toSet()
+        val replaced = OEM_REPLACEMENTS.filterValues { it in installedKeys }
+        val hiddenOem = replaced.keys.map { it.substringBefore('/') }.toSet()
+        val appInfos = allInfos.filter { it.activityInfo.packageName !in hiddenOem }
 
-        // Any saved/starter reference to an OEM app resolves to its Basic Phones replacement,
-        // so the existing "Messages"/"Camera" slots show and launch the Basic app instead.
-        fun remapKey(k: String): String = OEM_TO_BASIC[k] ?: k
+        // Saved and starter references to a replaced OEM app resolve to its replacement, in the same slot.
+        fun remapKey(k: String): String = replaced[k] ?: k
 
-        // Show the replacement as the familiar OEM label + icon, but launch the Basic app.
+        // The replacement shows the OEM app's label and icon.
         fun buildAppItem(key: String, ri: android.content.pm.ResolveInfo, folderId: Int, hidden: Boolean): AppItem {
             val pkg = ri.activityInfo.packageName
             val act = ri.activityInfo.name
-            val disp = BASIC_DISPLAY[key]
-            return if (disp != null) {
-                val iconKey = disp.second.split("/", limit = 2)
-                AppItem(disp.first, pkg, act, folderId, hidden, iconKey[0], iconKey[1])
+            val oemKey = replaced.entries.find { it.value == key }?.key
+            val label = REPLACEMENT_LABELS[key]
+            return if (oemKey != null && label != null) {
+                val iconKey = oemKey.split("/", limit = 2)
+                AppItem(label, pkg, act, folderId, hidden, iconKey[0], iconKey[1])
             } else {
                 AppItem(labelCache.getOrPut(key) { ri.loadLabel(pm) }, pkg, act, folderId, hidden)
             }
