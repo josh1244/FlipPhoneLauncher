@@ -21,7 +21,8 @@ Every smali edit is marked with a `# Flip Messages:` comment.
 - **Providers** renamed to `com.ham.flipmessages.SuggestionsProvider`, `.MessageTemplateProvider`
   and `.temp_file`, in the manifest, `res/xml/searchable.xml` and the smali that uses them.
 - **Default SMS check**: `MmsConfig.isSmsEnabled` compares against `com.ham.flipmessages`.
-- **Label** "Flip Messages".
+- **Label** "Flip Messages", also the conversation list's header (`flip_list_title`, used in
+  `conversation_list_screen.xml` and `ConversationList`) instead of "Inbox".
 - **`mmsrecipientchip`**: compose wrote this Alcatel system setting, which only system apps may
   write. The writes are gone, and `RecipientEditTextView` reads it as 1.
 - **Mute**: `FlipMute` keeps muted thread ids in the `flip_mute` preferences.

@@ -27,15 +27,15 @@ USB debugging is off or was turned off. See the **adb lockdown** gotcha below.
 
 ## Quick setup
 
-This installs TT9, Flip Music, Flip Backup, Basic Weather and the launcher, then sets the defaults and permissions
-they need. It skips whatever is already right, so it's safe to run again. `--check` only reports.
+This installs TT9, Flip Music, Flip Backup, Flip Messages, Basic Weather and the launcher, then sets the defaults and
+permissions they need. It turns off the stock Messages app so the Messages key opens Flip Messages. It skips whatever is already right, so it's safe to run again. `--check` only reports.
 
 ```bash
 ./setup-phone.sh --check $DEV
 ./setup-phone.sh $DEV
 ```
 
-Build Flip Music, Flip Backup and Basic Weather first. The sections below are the same steps by hand, plus the
+Build Flip Music, Flip Backup, Flip Messages and Basic Weather first. The sections below are the same steps by hand, plus the
 optional apps, disables and sounds, which the script leaves alone.
 
 ## 1. Install the apps

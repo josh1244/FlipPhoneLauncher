@@ -5,7 +5,7 @@
         <LinearLayout android:gravity="center" android:orientation="vertical" android:id="@id/head_layout" android:background="#fff1f2f5" android:layout_width="fill_parent" android:layout_height="wrap_content" android:layout_centerHorizontal="true" android:elevation="4.0dip">
             <LinearLayout android:gravity="center" android:orientation="horizontal" android:layout_width="wrap_content" android:layout_height="38.0px">
                 <TextView android:textSize="20.0px" android:textColor="#ff000000" android:id="@id/select_num" android:paddingRight="5.0px" android:visibility="gone" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="0" android:layout_centerHorizontal="true" />
-                <TextView android:textSize="20.0px" android:textColor="#ff000000" android:id="@id/inbox_lable" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/type_inbox" />
+                <TextView android:textSize="20.0px" android:textColor="#ff000000" android:id="@id/inbox_lable" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/flip_list_title" />
             </LinearLayout>
             <TextView android:textSize="12.0sp" android:gravity="center" android:id="@id/select_all" android:visibility="gone" android:clickable="true" android:layout_width="fill_parent" android:layout_height="wrap_content" android:text="@string/selected_all" />
         </LinearLayout>

@@ -16,6 +16,8 @@ REPO=josh1244/FlipPhoneLauncher
 LAUNCHER=com.ham.flipphonelauncher
 MUSIC=com.ham.flipmusic
 BACKUP=com.ham.flipbackup
+MESSAGES=com.ham.flipmessages
+STOCK_MESSAGES=com.android.mms
 WEATHER=com.basicphones.weather
 TT9=io.github.sspanak.tt9
 # Pinned: this is the TT9 version known to work on this phone.
@@ -56,7 +58,8 @@ install() {
 
 # grant PACKAGE PERMISSION
 grant() {
-    if phone dumpsys package "$1" | grep -q "android.permission.$2: granted=true"; then ok "$1 $2"; return; fi
+    # Not grep -q: stopping early cuts off dumpsys, which pipefail counts as a failure.
+    if phone dumpsys package "$1" | grep "android.permission.$2: granted=true" >/dev/null; then ok "$1 $2"; return; fi
     change "allow $1 $2" "$ADB" -s "$SERIAL" shell pm grant "$1" "android.permission.$2"
 }
 
@@ -86,6 +89,10 @@ built() {
 built "Flip Music" $MUSIC music
 built "Flip Backup" $BACKUP backup
 
+MESSAGES_APK=apps/flip-messages/FlipMessages.apk
+[ -f $MESSAGES_APK ] || fail "$MESSAGES_APK is missing. Build it with: apps/flip-messages/build.sh"
+install "Flip Messages" $MESSAGES $MESSAGES_APK
+
 WEATHER_APK=apps/basic-weather/BasicWeather.apk
 if [ -f $WEATHER_APK ]; then install "Basic Weather" $WEATHER $WEATHER_APK
 else echo "  skipped  Basic Weather: build it first with apps/basic-weather/build.sh"; fi
@@ -101,6 +108,8 @@ install "$(basename "$URL" .apk)" $LAUNCHER "$TMP/launcher.apk"
 echo "Permissions"
 grant $MUSIC READ_EXTERNAL_STORAGE
 for p in READ_EXTERNAL_STORAGE WRITE_EXTERNAL_STORAGE READ_CONTACTS; do grant $BACKUP $p; done
+for p in READ_SMS SEND_SMS RECEIVE_SMS RECEIVE_MMS RECEIVE_WAP_PUSH READ_CONTACTS WRITE_CONTACTS \
+    READ_PHONE_STATE CALL_PHONE READ_EXTERNAL_STORAGE WRITE_EXTERNAL_STORAGE; do grant $MESSAGES $p; done
 if [ -n "$(apk_path $WEATHER)" ] || [ -f $WEATHER_APK ]; then
     for p in ACCESS_FINE_LOCATION ACCESS_COARSE_LOCATION READ_PHONE_STATE; do grant $WEATHER $p; done
 fi
@@ -113,6 +122,13 @@ else change "allow brightness control" "$ADB" -s "$SERIAL" shell appops set $LAU
 echo "Defaults"
 if [ "$(phone settings get secure default_input_method)" = $IME ]; then ok "TT9 is the keyboard"
 else change "make TT9 the keyboard" "$ADB" -s "$SERIAL" shell "ime enable $IME && ime set $IME"; fi
+if [ "$(phone settings get secure sms_default_application)" = $MESSAGES ]; then ok "Flip Messages is the SMS app"
+else change "make Flip Messages the SMS app" "$ADB" -s "$SERIAL" shell settings put secure sms_default_application $MESSAGES; fi
+if phone appops get $MESSAGES WRITE_SMS | grep -q 'WRITE_SMS: allow'; then ok "Flip Messages can save texts"
+else change "let Flip Messages save texts" "$ADB" -s "$SERIAL" shell appops set $MESSAGES WRITE_SMS allow; fi
+# With the stock app off, the Messages key opens Flip Messages.
+if phone pm list packages -d | grep -qx "package:$STOCK_MESSAGES"; then ok "stock Messages is off"
+else change "turn off stock Messages" "$ADB" -s "$SERIAL" shell pm disable-user --user 0 $STOCK_MESSAGES; fi
 HOME_APP="$(phone cmd package resolve-activity --brief -a android.intent.action.MAIN -c android.intent.category.HOME | tail -1)"
 if [ "$HOME_APP" = $LAUNCHER/.HomeActivity ]; then ok "the launcher is the home screen"
 else change "make the launcher the home screen" "$ADB" -s "$SERIAL" shell cmd package set-home-activity $LAUNCHER/.HomeActivity; fi
