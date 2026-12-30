@@ -23101,6 +23101,9 @@
     .locals 1
 
     .prologue
+    # Flip Messages: OK sends; TT9 reports it as an editor action
+    invoke-static {p0, p3}, Lcom/android/mms/transaction/FlipOkSend;->onEditorAction(Landroid/app/Activity;Landroid/view/KeyEvent;)V
+
     .line 6358
     const/4 v0, 0x1
 

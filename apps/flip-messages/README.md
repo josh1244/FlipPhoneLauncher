@@ -33,18 +33,21 @@ Every smali edit is marked with a `# Flip Messages:` comment.
     still arrive and count as unread.
   - Labels are `flip_mute_conversation` and `flip_unmute_conversation`, pinned in
     `res/values/public.xml`.
+- **OK sends**: TT9 reports OK in the message box as an editor action, which compose ignores.
+  `FlipOkSend` passes it to compose's OK-key send path, once per press.
 
-### Rebuilding FlipMute.smali
+### Rebuilding the helpers
 
-`mute-helper/` holds the Java source and stubs for the two app classes it uses.
+`mute-helper/` holds the Java source of `FlipMute` and `FlipOkSend`, and stubs for the two app
+classes they use.
 
 ```sh
 javac --release 8 -cp $SDK/platforms/android-36/android.jar -d classes $(find mute-helper -name '*.java')
-d8 --min-api 23 --lib $SDK/platforms/android-36/android.jar --output dex classes/com/android/mms/transaction/FlipMute.class
+d8 --min-api 23 --lib $SDK/platforms/android-36/android.jar --output dex classes/com/android/mms/transaction/Flip*.class
 ```
 
-Disassemble `dex/classes.dex` (apktool `d` on an APK holding it) and copy `FlipMute.smali` to
-`app/smali/com/android/mms/transaction/`.
+Disassemble `dex/classes.dex` (apktool `d` on an APK holding it) and copy `FlipMute.smali` and
+`FlipOkSend.smali` to `app/smali/com/android/mms/transaction/`.
 
 ## Build and install
 
