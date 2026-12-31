@@ -186,7 +186,7 @@ class Menus(private val app: App, private val ui: MainActivity) {
     }
 
     private fun artist(g: Group): Screen = Screen(g.name, sorting = SortedList.ALBUMS) {
-        listOf(Row("All songs", "${g.tracks.size}", true) { ui.push(songs(g.name, g.key) { g.tracks }) }) +
+        listOf(Row("All songs", "${g.tracks.size}", true) { ui.push(artistSongs(g)) }) +
             sortGroups(Library.albumsOf(g.tracks), order(SortedList.ALBUMS)).map { a ->
                 // An artist's part of a shared album is a different set of songs from the whole album.
                 groupRow(Group("${g.key}/${a.key}", a.name, a.tracks))
@@ -238,7 +238,13 @@ class Menus(private val app: App, private val ui: MainActivity) {
     }.also { it.selected = list.choices.indexOf(order(list).by) }
 
     private fun groupRow(g: Group, jump: String? = null): Row =
-        Row(g.name, "${g.tracks.size}", true, { groupOptions(g) }, jump) { ui.push(songs(g.name, g.key) { g.tracks }) }
+        Row(g.name, "${g.tracks.size}", true, { groupOptions(g) }, jump) { ui.push(albumSongs(g)) }
+
+    private fun albumSongs(g: Group) =
+        songs(g.name, g.key, sorting = SortedList.ALBUM_SONGS) { sortTracks(g.tracks, order(SortedList.ALBUM_SONGS)) }
+
+    private fun artistSongs(g: Group) =
+        songs(g.name, g.key, sorting = SortedList.ARTIST_SONGS) { sortTracks(g.tracks, order(SortedList.ARTIST_SONGS)) }
 
     private fun songs(
         title: String, key: String, empty: String = NO_SONGS, sorting: SortedList? = null,
@@ -289,7 +295,7 @@ class Menus(private val app: App, private val ui: MainActivity) {
         },
         library.albums.find { t in it.tracks }?.let { g ->
             Row(TO_ALBUM, opens = true) {
-                ui.openInMenu(albums().also { it.selected = sortGroups(library.albums, order(SortedList.ALBUMS)).indexOf(g) }, songs(g.name, g.key) { g.tracks })
+                ui.openInMenu(albums().also { it.selected = sortGroups(library.albums, order(SortedList.ALBUMS)).indexOf(g) }, albumSongs(g))
             }
         },
     )

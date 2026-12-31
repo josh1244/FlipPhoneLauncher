@@ -20,6 +20,8 @@ enum class SortedList(vararg val choices: Sort) {
     ARTISTS(Sort.NAME, Sort.COUNT, Sort.NEWEST),
     FOLDERS(Sort.TRACK, Sort.FILE, Sort.TITLE, Sort.DURATION, Sort.NEWEST),
     PLAYLISTS(Sort.LISTED, Sort.TITLE, Sort.ARTIST, Sort.DURATION, Sort.NEWEST),
+    ALBUM_SONGS(Sort.TRACK, Sort.TITLE),
+    ARTIST_SONGS(Sort.ALBUM, Sort.TITLE, Sort.DURATION, Sort.NEWEST),
 }
 
 private val byTitle = compareBy<Track> { sortKey(it.title) }
