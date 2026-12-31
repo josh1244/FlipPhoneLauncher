@@ -24,6 +24,15 @@ class PlayCounts(json: String? = null) {
     fun count(path: String) = byPath[path]?.count ?: 0
     private fun lastAt(path: String) = byPath[path]?.lastAt ?: 0L
 
+    /** Moves counts to new paths, adding to any counts the new path already has. */
+    fun relink(moved: Map<String, String>) {
+        for ((old, new) in moved) {
+            val p = byPath.remove(old) ?: continue
+            val have = byPath[new]
+            byPath[new] = if (have == null) p else Plays(have.count + p.count, maxOf(have.lastAt, p.lastAt))
+        }
+    }
+
     fun add(path: String, now: Long) { byPath[path] = Plays(count(path) + 1, now) }
 
     fun mostPlayed(songs: List<Track>) = songs.filter { count(it.path) > 0 }

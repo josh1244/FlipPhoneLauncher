@@ -26,6 +26,7 @@ class App : Application() {
     lateinit var store: Store
     lateinit var playlists: Playlists
     lateinit var plays: PlayCounts
+    private lateinit var songIndex: SongIndex
     lateinit var player: Player
     lateinit var outerScreen: OuterScreen
     var library = Library()
@@ -53,6 +54,7 @@ class App : Application() {
         store = Store(this)
         playlists = store.loadPlaylists()
         plays = store.loadPlays()
+        songIndex = store.loadSongIndex()
         player = Player(this)
         outerScreen = OuterScreen(this)
         player.onOuterScreen = outerScreen::update
@@ -79,7 +81,7 @@ class App : Application() {
         background.execute {
             val loaded = try { Library.load(this) } catch (e: Exception) { Log.e("FlipMusic", "Library load failed", e); null }
             main.post {
-                if (loaded != null) library = loaded
+                if (loaded != null) { library = loaded; relinkSongs() }
                 libraryReady = true
                 waiting.toList().also { waiting.clear() }.forEach { it() }
                 // Titles and cover art for a restored queue only resolve now.
@@ -116,7 +118,29 @@ class App : Application() {
         plays = b.plays
         store.savePlaylists(playlists)
         store.savePlays(plays)
+        if (libraryReady) relinkSongs()
         outerScreen.update()
+    }
+
+    private fun savedPaths(): Set<String> = buildSet {
+        playlists.all.forEach { addAll(it.songs) }
+        player.book.queues.forEach { addAll(it.songs) }
+        addAll(plays.paths)
+    }
+
+    /** Follows saved songs that moved, e.g. to a new SD card or folder, and keeps the tags that find them. */
+    private fun relinkSongs() {
+        val moved = movedSongs(savedPaths(), songIndex, library)
+        if (moved.isNotEmpty()) {
+            Log.i("FlipMusic", "Found ${moved.size} moved songs")
+            playlists.all.forEach { it.relink(moved) }
+            player.book.queues.forEach { it.relink(moved) }
+            plays.relink(moved)
+            store.savePlaylists(playlists)
+            store.saveQueues(player.book)
+            store.savePlays(plays)
+        }
+        if (songIndex.remember(savedPaths(), library)) store.saveSongIndex(songIndex)
     }
 
     /** Looks for songs Android hasn't indexed, on its own thread so nothing waits for it. */

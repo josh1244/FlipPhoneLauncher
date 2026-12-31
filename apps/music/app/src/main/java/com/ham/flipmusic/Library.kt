@@ -72,6 +72,9 @@ class Library(all: List<Track> = emptyList(), val systemPlaylists: List<Group> =
         return if (twins > 1) "$name (${folderLabel(path.substringBeforeLast('/'))})" else name
     }
 
+    /** Every song Android lists, voice memos included. */
+    val tracks: Collection<Track> get() = byPath.values
+
     fun find(path: String?) = byPath[path]
     fun findAll(paths: List<String>) = paths.mapNotNull { byPath[it] }
 

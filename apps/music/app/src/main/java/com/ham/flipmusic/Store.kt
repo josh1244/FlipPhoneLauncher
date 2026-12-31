@@ -13,6 +13,7 @@ class Store(context: Context) {
     private val queueFile = AtomicFile(File(context.filesDir, "queues.json"))
     private val playlistFile = AtomicFile(File(context.filesDir, "playlists.json"))
     private val playsFile = AtomicFile(File(context.filesDir, "plays.json"))
+    private val songIndexFile = AtomicFile(File(context.filesDir, "songs.json"))
     private val disk = Executors.newSingleThreadExecutor()
 
     var repeat: Repeat
@@ -70,6 +71,10 @@ class Store(context: Context) {
     }
 
     fun loadPlays() = read(playsFile) { PlayCounts(it) } ?: PlayCounts()
+
+    fun loadSongIndex() = read(songIndexFile) { SongIndex(it) } ?: SongIndex()
+
+    fun saveSongIndex(index: SongIndex) = write(songIndexFile, index.toJson())
 
     fun saveQueues(book: QueueBook) {
         val text = JSONArray(book.queues.map { it.toJson() }).toString()

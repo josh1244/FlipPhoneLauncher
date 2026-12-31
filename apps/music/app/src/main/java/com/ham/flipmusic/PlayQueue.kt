@@ -88,6 +88,11 @@ class PlayQueue(
         return removesCurrent
     }
 
+    fun relink(moved: Map<String, String>) {
+        songs.replaceAll { moved[it] ?: it }
+        original?.replaceAll { moved[it] ?: it }
+    }
+
     fun holds(paths: List<String>) = (original ?: songs) == paths
 
     fun toJson(): JSONObject = JSONObject()
