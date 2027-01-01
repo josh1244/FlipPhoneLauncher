@@ -153,6 +153,9 @@ hand.
 
 ## Resume point (paused 2026-09-23)
 
+**Do not resume.** The steps below predate the 2026-09-24 conclusion at the end of this file: secure
+boot and VIP block EDL rooting on this phone.
+
 **Stop before resuming (2026-12-28):** `868ed282` is now the everyday phone and the former primary
 (`13599bb3`) is broken, so there is no spare. The notes below were written when it was safe to
 experiment on.
@@ -269,4 +272,4 @@ is the secure-boot/VIP wall, not a storage-config miss. EDL rooting is conclusiv
 this device.
 
 Loaders staged in `loaders/`: `_ddr` (2-stage, wrong), generic + `_alc` (unsigned, hang),
-`_alcF` (corrupt non-ELF — do NOT use), **`_alc1`/`_alc2`/`_alc3` (signed — try these).**
+`_alcF` (corrupt non-ELF — do NOT use), `_alc1`/`_alc2`/`_alc3` (signed, rejected).

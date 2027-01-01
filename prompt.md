@@ -1,7 +1,6 @@
-# Context primer (for a fresh Claude session)
+# Context primer (2026-09-23, kept for history)
 
-Read this first to regain context on this repo and how to work in it. Last updated
-2026-09-23.
+**Out of date.** Start with `CLAUDE.md`. The toolchain paths, app list and open items below are old.
 
 ## What this is
 

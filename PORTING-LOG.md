@@ -30,18 +30,21 @@ These bite every app, so they're documented once here.
   incoming images down based on the device identity on the line (confirmed: the phone puts a
   full 2592x1944 UA-profile on the wire and Verizon still delivers ~427x480). Outgoing is full
   quality. Only a different carrier network would change it; root does not help.
+- **One album can get two IDs.** Songs copied over USB can land in MediaStore with `is_music` blank
+  and a zero folder hash in `album_key`, apart from the rest of their album. Flip Music joins them by
+  album, album artist and folder (`SplitAlbums.kt`). Discs in separate folders still list separately.
 
 ## Build / sign
 
-apktool 2.11.1, Android build-tools 35, JDK 17. Side-load apps are re-signed with
+apktool 2.11.1, Android build-tools 35, JDK 17 or 21. Side-load apps are re-signed with
 `apps/basic-messaging/bmkey.jks` (store/key pass `android`). Each app has a `build.sh`.
-Launcher builds with Gradle.
+Launcher, Flip Music and Flip Backup build with Gradle.
 
 ## Launcher — com.ham.flipphonelauncher
 
-- Sets **Basic Messaging as default SMS** on first run (`Settings.Secure`).
-- **MessagingRedirectService** (accessibility): hardware Messages button → Basic Messaging,
-  hardware Camera button → Basic Camera (redirects `com.android.mms` / `com.android.camera2`).
+- **MessagingRedirectService** (accessibility): hardware Messages button → Flip Messages
+  (redirects `com.android.mms`). `setup-phone.sh` turns the stock app off, so the key opens
+  Flip Messages without it. The Camera button is no longer redirected.
 - Hides the OEM mms/camera entries and remaps them so the menu shows **"Messages"/"Camera"**
   with the original OEM icons but launches the Basic apps.
 - `starter_config.json` folders point at the Basic apps.

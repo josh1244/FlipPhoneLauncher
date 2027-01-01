@@ -45,8 +45,8 @@ All the Basic* apps and the basic launcher are re-signed with `apps/basic-messag
 
 ```bash
 # Our launcher: use the release APK from GitHub, not a local build (release-signed lineage).
-gh release download v1.32 --dir /tmp --pattern 'FlipPhoneLauncher-v1.32.apk'
-"$ADB" -s $DEV install -r -d -g /tmp/FlipPhoneLauncher-v1.32.apk      # com.ham.flipphonelauncher
+gh release download v1.33 --dir /tmp --pattern 'FlipPhoneLauncher-v1.33.apk'
+"$ADB" -s $DEV install -r -d -g /tmp/FlipPhoneLauncher-v1.33.apk      # com.ham.flipphonelauncher
 
 # The three modded Basic apps (built from apps/<name> via ./build.sh):
 "$ADB" -s $DEV install -r -d -g apps/basic-messaging/BasicMessaging-dark.apk   # com.basicphones.messaging
@@ -121,8 +121,9 @@ confirm. (Do NOT disable `com.android.providers.contacts` — that's the contact
 ```
 
 Accessibility redirect (our launcher): the hardware **messaging** key hard-launches stock
-`com.android.mms`; `MessagingRedirectService` catches that window and swaps in Basic Messaging.
-Enable it under Settings > Accessibility > FlipPhone Launcher, then reboot (this device only
+`com.android.mms`; `MessagingRedirectService` catches that window and swaps in Flip Messages.
+It isn't needed once `setup-phone.sh` has turned the stock app off.
+To use it, turn it on under Settings > Accessibility > FlipPhone Launcher, then reboot (this device only
 rebinds the service after a reboot). Camera is no longer redirected (stock camera is disabled).
 
 Sounds: out of the box the default **alarm** is unset (null) and the ringtone/notification point
@@ -161,7 +162,8 @@ done
   opening. An app that opens itself within a few seconds of going home is delayed by Android; the
   launcher isn't, so it reopens Flip Music.
 - **Outer screen.** It is display 1, 128x128, and apps can draw on it with a `Presentation`.
-  `screencap` can't capture it.
+  `screencap` can't capture it. With the phone closed, `screencap` of the main screen comes out black.
+- **Mirroring.** `scrcpy -s $DEV` shows the phone in a window on the computer.
 - **Volume keys while closed.** With the outer screen lit, the firmware drops them before any app
   sees them, accessibility services included. Its own handler seems to change media volume only
   for the stock music app. With the outer screen dark, a press changes the volume by one.
