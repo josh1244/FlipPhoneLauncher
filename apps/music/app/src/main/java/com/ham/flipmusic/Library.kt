@@ -10,7 +10,7 @@ import java.io.File
 data class Track(
     val id: Long, val path: String, val title: String, val artist: String, val album: String,
     val albumId: Long, val number: Int, val durationMs: Int, val added: Long,
-    val year: Int = 0,
+    val year: Int = 0, val albumArtist: String = "",
 ) {
     val folder: String get() = path.substringBeforeLast('/')
     val uri: Uri get() = ContentUris.withAppendedId(MediaStore.Audio.Media.EXTERNAL_CONTENT_URI, id)
@@ -84,23 +84,24 @@ class Library(all: List<Track> = emptyList(), val systemPlaylists: List<Group> =
         }.sortedBy { sortKey(it.name) }
 
         fun load(context: Context): Library {
-            val tracks = ArrayList<Track>()
+            val found = ArrayList<Track>()
             val alerts = loadAlerts(context)
             val m = MediaStore.Audio.Media.EXTERNAL_CONTENT_URI
-            val cols = arrayOf("_id", "_data", "title", "artist", "album", "album_id", "track", "duration", "date_added", "year")
+            val cols = arrayOf("_id", "_data", "title", "artist", "album", "album_id", "track", "duration", "date_added", "year", "album_artist")
             // is_music is blank, not 1, for files Android first saw as plain files over USB.
             context.contentResolver.query(m, cols + "is_music", "is_music != 0 OR is_music IS NULL", null, null)?.use { c ->
                 while (c.moveToNext()) {
                     val path = c.getString(1) ?: continue
                     val title = c.getString(2) ?: File(path).name
-                    if (c.isNull(10) && isAlertSound(path) || isAlertCopy(title, c.getInt(7), alerts)) continue
-                    tracks += Track(
+                    if (c.isNull(11) && isAlertSound(path) || isAlertCopy(title, c.getInt(7), alerts)) continue
+                    found += Track(
                         c.getLong(0), path, title,
                         known(c.getString(3), "Unknown artist"), folderLabel(known(c.getString(4), "Unknown album")),
-                        c.getLong(5), c.getInt(6), c.getInt(7), c.getLong(8), c.getInt(9)
+                        c.getLong(5), c.getInt(6), c.getInt(7), c.getLong(8), c.getInt(9), c.getString(10) ?: ""
                     )
                 }
             }
+            val tracks = joinSplitAlbums(found)
             return Library(tracks, loadPlaylists(context, tracks.associateBy { it.id }))
         }
 

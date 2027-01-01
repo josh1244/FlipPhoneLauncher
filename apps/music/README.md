@@ -169,6 +169,8 @@ from the fourth on jumps ahead 10 seconds.
 - **Search** results contain every word you type. Press `#` in them to change the search.
 - **Finding music.** Each time the app opens it looks for audio files Android hasn't indexed.
   Files synced over USB can be listed as plain files, which hides them from music apps.
+- **Split albums.** Android can list one album twice when its songs were copied at different times.
+  Songs in one folder with the same album and album artist show as one album.
 - **Voice memos** in the recorder folders appear only under Folders, never in Songs or Shuffle.
 - **Volume 0** pauses the song, and turning it up resumes it. You can turn this off in Settings.
 - **Outer screen.** It hides when paused or in a call. The side volume keys do nothing while it's
@@ -180,7 +182,8 @@ Not included yet: lyrics, equalizer, sleep timer, tag editing, gapless playback.
 ## Building
 
 Needs JDK 17 or 21. Gradle 8.13 won't run on the Java 25 bundled with newer Android Studio
-versions, so set `JAVA_HOME` if the build fails with only a version number.
+versions, so set `JAVA_HOME` if the build fails with only a version number. Set it too if the build
+says `JAVA_COMPILER` is missing, which means the system Java is only a runtime.
 
 ```sh
 ./gradlew testDebugUnitTest assembleDebug
@@ -197,6 +200,7 @@ place and keep your queues and playlists.
 - `Library.kt` reads Android's index; `Finder.kt` adds what it missed. `Store.kt` saves state.
 - `PlayCounts.kt` decides what counts as a play and builds the lists from it.
 - `Backup.kt` is what a backup holds; `MusicBackupProvider.kt` hands it to Flip Backup and no other app.
+- `SplitAlbums.kt` joins albums Android listed twice.
 - `Folder.kt` builds the folder tree and `Sort.kt` holds the sort orders.
 - `OuterScreen.kt` draws the outer screen, with `Blur.kt` for its background.
 - `ScreenStack.kt` decides where Back goes. `Search.kt` matches what you type.
